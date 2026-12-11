@@ -57,6 +57,7 @@ export default function Water() {
     const [celebrating, setCelebrating] = useState(false);
     const celebrationTimer = useRef(null);
     const totalMl = entries.reduce((total, entry) => total + entry.amountMl, 0);
+    // Clamp only the progress display; keep the actual intake total available to the user.
     const progressMl = Math.min(totalMl, goalMl);
     const isBusy = loading || saving;
     const goalAmount = goalDraft ?? formatInputValue(goalMl, goalUnit);
@@ -68,6 +69,7 @@ export default function Water() {
     }, []);
 
     useEffect(() => {
+        // Ignore responses from an earlier date if the user changes the selected day mid-request.
         let isCurrentRequest = true;
 
         async function loadEntries() {
@@ -123,6 +125,7 @@ export default function Water() {
     }, [date, loggedUser.token]);
 
     function celebrateGoal() {
+        // Restart the animation timer so each newly reached goal gets a full celebration.
         if (celebrationTimer.current) {
             clearTimeout(celebrationTimer.current);
         }
@@ -136,6 +139,7 @@ export default function Water() {
     async function logWater(amountMl) {
         setSaving(true);
         setMessage(null);
+        // Compare against the pre-save total so celebration occurs only when crossing the goal.
         const totalBeforeEntry = totalMl;
 
         try {
@@ -180,6 +184,7 @@ export default function Water() {
 
         setSaving(true);
         setMessage(null);
+        // Lowering a goal can complete it immediately; celebrate only on a below-to-reached transition.
         const wasBelowGoal = totalMl < goalMl;
 
         try {

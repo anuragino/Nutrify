@@ -12,6 +12,7 @@ export const Profile = () => {
     const { name } = loggedData.loggedUser;
 
     function logout(){
+        // Clear persistent and in-memory sessions before navigating away from protected pages.
         localStorage.removeItem("nutrify-user");
         loggedData.setLoggedUser(null);
         navigate("/login");

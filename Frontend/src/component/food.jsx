@@ -25,6 +25,7 @@ export default function Food(props){
             // setting it to display 
             setEatenQuantity(quantity);
 
+            // Scale from the original per-100 g values to avoid compounding edits to the displayed values.
             let copyFood = {...food};
             copyFood.protein = (foodInitial.protein*quantity)/100;
             copyFood.carbohydrates = (foodInitial.carbohydrates*quantity)/100;
