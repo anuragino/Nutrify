@@ -1,0 +1,54 @@
+.auth-form {
+  max-width: 430px;
+}
+
+.auth-form-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.auth-form .toggle-icon {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.auth-mode-toggle {
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  color: #256732;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #777;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #d3d3d3;
+}
+
+.auth-google-button {
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.auth-configuration-message {
+  margin: 0;
+  color: #777;
+  text-align: center;
+}

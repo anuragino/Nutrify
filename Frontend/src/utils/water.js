@@ -1,5 +1,6 @@
 const MILLILITERS_PER_LITER = 1000;
 
+// Convert supported units to the integer milliliters stored by the API.
 export function toMilliliters(value, unit) {
     const text = String(value);
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || (unit !== "ml" && unit !== "L")) {

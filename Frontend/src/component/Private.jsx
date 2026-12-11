@@ -6,6 +6,7 @@ export default function Private(props){
 
     const loggedData = useContext(authContext);
 
+    // Route unauthenticated visitors to the login page before rendering private content.
     return(
 
         loggedData.loggedUser!==null?

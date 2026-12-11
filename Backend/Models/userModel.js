@@ -4,19 +4,36 @@ const mongoose = require('mongoose')
 const userSchema = mongoose.Schema({
     name:{
         type:String,
-        require:[true,'name is required']
+        required:true
     },
     email:{
         type:String,
-        require:[true,'email is Mandatory'],
+        required:true,
+        lowercase:true,
+        trim:true
     },
     password:{
         type:String,
-        require:[true,'Password is Mandatory']
+        // OAuth and email-code accounts can authenticate without a local password.
+        required:function () {
+            return !this.googleId && !this.emailOtpEnabled;
+        }
+    },
+    googleId:{
+        type:String,
+        unique:true,
+        sparse:true
+    },
+    emailVerified:{
+        type:Boolean,
+        default:false
+    },
+    emailOtpEnabled:{
+        type:Boolean,
+        default:false
     },
     age:{
         type:Number,
-        require:[true,'age is required'],
         min:[15,'Age must be greater than 15']
     },
     waterGoalMl:{

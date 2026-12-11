@@ -72,14 +72,12 @@ export default function Diet(){
         })
     }, [date])
 
-    // Calculate Total when the items rendered i.e. every time item renders total will set to 0.
-    // so, the calculation will be done once (if not do so then total will double every time on click)
+    // Recompute totals from fetched entries whenever the selected day's items change.
     useEffect(()=>{
         calculateTotal();
     }, [items])
 
-    // function to calculate the Total macros that you had eaten 
-    // Firstly set total to 0(reset) for accurate Calculation
+    // Sum each entry's saved nutrient snapshot and mirror the result in auth context.
     function calculateTotal() {
         let totalCopy = {
             totalCaloreis: 0,

@@ -50,7 +50,7 @@ The backend is a RESTful API built with **Node.js, Express.js, and MongoDB**, se
 
 | Feature | Description |
 | --- | --- |
-| 🔐 **Secure Authentication** | Sign up and log in with email; sessions are protected with JWT. |
+| 🔐 **Secure Authentication** | Sign up and sign in with email/password, Google, or a one-time email code; sessions are protected with JWT. |
 | 🍽️ **Meal Logging** | Log meals throughout the day with minimal effort. |
 | 📊 **Nutrition Tracking** | Monitor daily calories, protein, and carbohydrates to keep your diet balanced. |
 | 💧 **Hydration Tracking** | Log daily water intake in milliliters or liters, set a personal goal, and review date-based entries. |
@@ -103,7 +103,7 @@ See [BRANCHING_STRATEGY.md](./BRANCHING_STRATEGY.md) for the feature-to-pre-depl
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or later
+- [Node.js](https://nodejs.org/) v26.x
 - [MongoDB](https://www.mongodb.com/) (local instance or MongoDB Atlas)
 - npm
 
@@ -121,12 +121,17 @@ cd Backend
 npm install
 ```
 
-Create a `.env` file in the `Backend` directory:
+Create a `config.env` or `.env` file in the `Backend` directory. If both exist, `config.env` takes precedence over `.env`; environment variables already set by the shell or deployment platform take precedence over both:
 
 ```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+mongoUrl='your_mongodb_connection_string'
+secretKey='a_long_random_jwt_secret'
+GOOGLE_CLIENT_ID='your_google_web_client_id'
+SMTP_HOST='your_smtp_host'
+SMTP_PORT='587'
+SMTP_USER='your_smtp_username'
+SMTP_PASSWORD='your_smtp_password'
+SMTP_FROM='Nutrify <no-reply@example.com>'
 ```
 
 Start the server:
@@ -134,6 +139,10 @@ Start the server:
 ```bash
 node index.js
 ```
+
+For local Google sign-in, create a Google OAuth web client and authorize your local frontend origin (usually `http://localhost:5173`). Put its client ID in `Frontend/.env` as `VITE_GOOGLE_CLIENT_ID`. Use the same client ID for `GOOGLE_CLIENT_ID` on the backend. Configure the SMTP values with credentials from your email provider; never commit either environment file.
+
+On Vercel, set `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and optionally `SMTP_FROM` on the backend project. Set `VITE_GOOGLE_CLIENT_ID` on the frontend project, and redeploy both projects after changing environment variables. Add the production frontend origin to the Google OAuth client's authorized JavaScript origins.
 
 ### 3. Set up the frontend
 

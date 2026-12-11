@@ -3,6 +3,7 @@ function isValidDateOnly(value) {
         return false;
     }
 
+    // Round-trip in UTC so impossible dates such as February 30 are rejected.
     const parsedDate = new Date(`${value}T00:00:00.000Z`);
     return Number.isFinite(parsedDate.getTime())
         && parsedDate.toISOString().slice(0, 10) === value;

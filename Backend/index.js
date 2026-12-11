@@ -1,22 +1,25 @@
+require("./utils/loadEnv");
+
 const express = require('express')
 const mongoose = require('mongoose')
 const bcrpt = require('bcryptjs')
 const cors = require('cors')
+const { OAuth2Client } = require("google-auth-library")
 
 
 // Importing Models 
 const userModel = require('./Models/userModel')
+const emailOtpModel = require("./Models/emailOtpModel")
 const foodModel = require("./Models/foodModel")
 const trackModel = require("./Models/trackingModel")
 const waterModel = require("./Models/waterModel")
 const verifyToken = require('./verifyToken')
 const { isValidDateOnly, isValidAmountMl } = require("./utils/waterValidation")
-const { createAuthToken } = require("./utils/jwt")
+const { sendAuthSession } = require("./utils/authSession")
+const { generateEmailOtp, hashEmailOtp, verifyEmailOtp } = require("./utils/emailOtp")
+const { sendEmailOtp } = require("./utils/email")
 
 
-// To hide private Keys and urls
-const dotEnv = require("dotenv");
-dotEnv.config({path:"./config.env"});
 const mongoUrl = process.env.mongoUrl;
 
 
@@ -34,7 +37,105 @@ const connectToDatabase = async()=>{
 connectToDatabase()
 
 const app = express()
+const googleAuthClient = new OAuth2Client()
+const otpRequestMessages = {
+    login:"If an account exists for this email, a sign-in code has been sent.",
+    register:"If this email can be registered, a verification code has been sent."
+}
+const otpExpiryMs = 10 * 60 * 1000
+const otpRequestWindowMs = 60 * 60 * 1000
+const otpResendDelayMs = 60 * 1000
+const maxOtpRequestsPerWindow = 5
+const maxOtpAttempts = 5
 
+function normalizeEmail(email) {
+    return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+function isValidEmail(email) {
+    return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// Collation keeps older mixed-case addresses usable while new addresses are normalized.
+function findUserByEmail(email) {
+    return userModel.findOne({email}).collation({locale:"en",strength:2});
+}
+
+function getOptionalAge(age) {
+    if (age === undefined || age === null || age === "") return {valid:true,value:undefined};
+    const value = Number(age);
+    return {
+        valid:Number.isInteger(value) && value >= 15 && value <= 100,
+        value
+    };
+}
+
+// Apply per-email cooldowns and rate limits while keeping account existence private.
+async function handleEmailOtpRequest(req,res,purpose) {
+    const email = normalizeEmail(req.body?.email);
+    if (!isValidEmail(email)) {
+        return res.status(400).send({message:"Enter a valid email address"});
+    }
+
+    const secretKey = process.env.secretKey;
+    if (typeof secretKey !== "string" || secretKey.length === 0) {
+        return res.status(500).send({message:"Authentication is not configured"});
+    }
+
+    try {
+        const user = await findUserByEmail(email).select("_id");
+        const message = otpRequestMessages[purpose];
+        // Keep responses generic so callers cannot discover registered addresses.
+        if (purpose === "register" && user) {
+            return res.status(202).send({message});
+        }
+
+        const now = new Date();
+        const previousRequest = await emailOtpModel.findOne({email});
+        const isWithinWindow = previousRequest
+            && now.getTime() - previousRequest.requestWindowStartedAt.getTime() < otpRequestWindowMs;
+        const requestWindowStartedAt = isWithinWindow ? previousRequest.requestWindowStartedAt : now;
+        const requestCount = isWithinWindow ? previousRequest.requestCount + 1 : 1;
+        const isCoolingDown = previousRequest
+            && now.getTime() - previousRequest.lastSentAt.getTime() < otpResendDelayMs;
+
+        if (isCoolingDown || (isWithinWindow && previousRequest.requestCount >= maxOtpRequestsPerWindow)) {
+            return res.status(202).send({message});
+        }
+
+        const code = generateEmailOtp();
+        await emailOtpModel.findOneAndUpdate(
+            {email},
+            {$set:{
+                email,
+                purpose,
+                codeHash:hashEmailOtp(email,code,secretKey),
+                codeExpiresAt:new Date(now.getTime() + otpExpiryMs),
+                attempts:0,
+                lastSentAt:now,
+                requestWindowStartedAt,
+                requestCount,
+                expiresAt:new Date(now.getTime() + otpRequestWindowMs)
+            }},
+            {upsert:true,new:true,runValidators:true}
+        );
+
+        const shouldSend = purpose === "register" ? !user : Boolean(user);
+        if (shouldSend) {
+            try {
+                await sendEmailOtp(email,code,purpose);
+            } catch (error) {
+                console.error(error);
+                return res.status(503).send({message:"Email delivery is temporarily unavailable"});
+            }
+        }
+
+        return res.status(202).send({message});
+    } catch (error) {
+        console.error(error);
+        return res.status(500).send({message:"Unable to request a verification code"});
+    }
+}
 
 
 // Middleware
@@ -51,80 +152,277 @@ app.use(function (req, res, next) {
 
 
 
-// endpoint for user registration
-app.post('/register',(req,res)=>{
-    let user = req.body;
+// Create a password account after normalizing and checking the submitted email.
+app.post('/register',async (req,res)=>{
+    const { name, password, age } = req.body || {};
+    const email = normalizeEmail(req.body?.email);
+    const optionalAge = getOptionalAge(age);
+    if (typeof name !== "string" || name.trim().length === 0
+        || !isValidEmail(email) || typeof password !== "string" || password.length === 0) {
+        return res.status(400).send({message:"Name, valid email, and password are required"});
+    }
+    if (!optionalAge.valid) {
+        return res.status(400).send({message:"Age must be a whole number from 15 to 100"});
+    }
 
-    bcrpt.genSalt(10,(err,salt)=>{
-
-        if(!err){
-            bcrpt.hash(user.password,salt,async (err,hpass)=>{
-
-                if(!err){  
-                    user.password = hpass;
-                    try{
-                        let doc = await userModel.create(user)
-                        res.status(201).send({message:"User Registered"})
-                    }
-
-                    catch(err){
-                        console.log(err);
-                        res.status(500).send({message:"Some Problem"})
-                    }
-                }
-                else{
-                    res.send({message:"Error while Hashing"})
-                }
-            })
+    try {
+        const existingUser = await findUserByEmail(email).select("_id");
+        if (existingUser) {
+            return res.status(409).send({message:"An account with this email already exists"});
         }
-        else{
-            res.send({message:"Error while generating Salt"})
+        const hashedPassword = await bcrpt.hash(password, 10);
+        await userModel.create({
+            name:name.trim(),
+            email,
+            password:hashedPassword,
+            age:optionalAge.value
+        });
+        return res.status(201).send({message:"User Registered"});
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).send({message:"An account with this email already exists"});
         }
-    })
+        console.error(error);
+        return res.status(500).send({message:"Some Problem"});
+    }
 })
 
 
-// endpoint for login 
+// Authenticate password accounts and return the shared Nutrify session response.
 app.post('/login',async (req,res)=>{
-    let userCred = req.body;
+    const userCred = req.body || {};
+    const email = normalizeEmail(userCred.email);
+    if (!isValidEmail(email) || typeof userCred.password !== "string") {
+        return res.status(400).send({message:"Valid email and password are required"});
+    }
 
     try{
-        const user = await userModel.findOne({ email: userCred.email });
+        const user = await findUserByEmail(email);
 
         if(user!=null){
-            bcrpt.compare(userCred.password,user.password, (err,success)=>{
-                if(success==true){
-                    
-                    const secretKey = process.env.secretKey;
-                    if (typeof secretKey !== "string" || secretKey.length === 0) {
-                        return res.status(500).send({message:"Authentication is not configured"});
-                    }
-
-                    try {
-                        const token = createAuthToken({email:userCred.email},secretKey);
-                        res.send({message:"Login Success",token,userid:user._id,name:user.name});
-                    } catch (err) {
-                        console.error(err);
-                        res.status(500).send({message:"Error while creating token"});
-                    }
-                }
-                else{
-                    res.status(403).send({message:"Incorrect password"})
-                }  
-            })
+            if (!user.password) {
+                return res.status(403).send({message:"Use Google sign-in or email code for this account"});
+            }
+            const success = await bcrpt.compare(userCred.password,user.password);
+            if (!success) {
+                return res.status(403).send({message:"Incorrect password"});
+            }
+            return sendAuthSession(user,res);
         }
         else{
-            res.status(404).send({message:"User not found"})
+            return res.status(404).send({message:"User not found"});
         }
     }
 
     
     catch(err){
-        console.log(err);
-        res.status(500).send({message:"Some Problem while login"})
+        console.error(err);
+        return res.status(500).send({message:"Some Problem while login"});
     }
     
 })
+
+// Verify Google's signed ID token before linking an account or creating a new one.
+app.post("/auth/google", async (req,res)=>{
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const credential = req.body?.credential;
+    if (!clientId) {
+        return res.status(500).send({message:"Google sign-in is not configured"});
+    }
+    if (typeof credential !== "string" || credential.length === 0 || credential.length > 10000) {
+        return res.status(400).send({message:"A Google credential is required"});
+    }
+
+    let payload;
+    try {
+        const ticket = await googleAuthClient.verifyIdToken({
+            idToken:credential,
+            audience:clientId
+        });
+        payload = ticket.getPayload();
+    } catch {
+        return res.status(401).send({message:"Google sign-in could not be verified"});
+    }
+
+    if (typeof payload?.sub !== "string" || !payload.email || payload.email_verified !== true) {
+        return res.status(401).send({message:"Google sign-in could not be verified"});
+    }
+
+    const email = normalizeEmail(payload.email);
+    if (!isValidEmail(email)) {
+        return res.status(401).send({message:"Google sign-in could not be verified"});
+    }
+
+    try {
+        let user = await userModel.findOne({googleId:payload.sub});
+        if (!user) {
+            user = await findUserByEmail(email);
+            if (user?.googleId && user.googleId !== payload.sub) {
+                return res.status(409).send({message:"This email is linked to a different Google account"});
+            }
+            if (user) {
+                user.googleId = payload.sub;
+                user.emailVerified = true;
+                if (!user.name && payload.name) user.name = payload.name;
+                await user.save();
+            } else {
+                user = await userModel.create({
+                    name:payload.name || email.split("@")[0],
+                    email,
+                    googleId:payload.sub,
+                    emailVerified:true
+                });
+            }
+        }
+        return sendAuthSession(user,res);
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).send({message:"This Google account is already linked"});
+        }
+        console.error(error);
+        return res.status(500).send({message:"Unable to sign in with Google"});
+    }
+});
+
+app.post("/auth/email-otp/request", async (req,res)=>{
+    return handleEmailOtpRequest(req,res,"login");
+});
+
+// The registration variant sends a code only for addresses without an account.
+app.post("/auth/email-otp/register/request", async (req,res)=>{
+    return handleEmailOtpRequest(req,res,"register");
+});
+
+// Verify and consume a one-time login code before issuing a session.
+app.post("/auth/email-otp/verify", async (req,res)=>{
+    const email = normalizeEmail(req.body?.email);
+    const code = req.body?.code;
+    if (!isValidEmail(email) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
+        return res.status(400).send({message:"Enter a valid email and six-digit code"});
+    }
+
+    const secretKey = process.env.secretKey;
+    if (typeof secretKey !== "string" || secretKey.length === 0) {
+        return res.status(500).send({message:"Authentication is not configured"});
+    }
+
+    try {
+        const now = new Date();
+        const otp = await emailOtpModel.findOne({email,purpose:"login"});
+        const isUsable = otp
+            && otp.codeExpiresAt > now
+            && otp.attempts < maxOtpAttempts;
+        const codeIsValid = isUsable
+            && verifyEmailOtp(email,code,otp.codeHash,secretKey);
+
+        if (!codeIsValid) {
+            if (isUsable) {
+                await emailOtpModel.updateOne(
+                    {_id:otp._id,attempts:{$lt:maxOtpAttempts}},
+                    {$inc:{attempts:1}}
+                );
+            }
+            return res.status(401).send({message:"Invalid or expired sign-in code"});
+        }
+
+        const user = await findUserByEmail(email);
+        if (!user) {
+            await emailOtpModel.deleteOne({_id:otp._id});
+            return res.status(401).send({message:"Invalid or expired sign-in code"});
+        }
+
+        // Atomically consume the challenge so concurrent requests cannot reuse the code.
+        const consumedOtp = await emailOtpModel.findOneAndDelete({
+            _id:otp._id,
+            codeHash:otp.codeHash,
+            attempts:{$lt:maxOtpAttempts},
+            codeExpiresAt:{$gt:now}
+        });
+        if (!consumedOtp) {
+            return res.status(401).send({message:"Invalid or expired sign-in code"});
+        }
+
+        if (!user.emailVerified) {
+            user.emailVerified = true;
+            await user.save();
+        }
+        return sendAuthSession(user,res);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).send({message:"Unable to verify sign-in code"});
+    }
+});
+
+// Create passwordless accounts only after the email verification code is consumed.
+app.post("/auth/email-otp/register/verify", async (req,res)=>{
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    const email = normalizeEmail(req.body?.email);
+    const code = req.body?.code;
+    const age = getOptionalAge(req.body?.age);
+    if (!name || !isValidEmail(email) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
+        return res.status(400).send({message:"Enter your name, a valid email, and six-digit code"});
+    }
+    if (!age.valid) {
+        return res.status(400).send({message:"Age must be a whole number from 15 to 100"});
+    }
+
+    const secretKey = process.env.secretKey;
+    if (typeof secretKey !== "string" || secretKey.length === 0) {
+        return res.status(500).send({message:"Authentication is not configured"});
+    }
+
+    try {
+        const now = new Date();
+        const otp = await emailOtpModel.findOne({email,purpose:"register"});
+        const isUsable = otp
+            && otp.codeExpiresAt > now
+            && otp.attempts < maxOtpAttempts;
+        const codeIsValid = isUsable
+            && verifyEmailOtp(email,code,otp.codeHash,secretKey);
+
+        if (!codeIsValid) {
+            if (isUsable) {
+                await emailOtpModel.updateOne(
+                    {_id:otp._id,attempts:{$lt:maxOtpAttempts}},
+                    {$inc:{attempts:1}}
+                );
+            }
+            return res.status(401).send({message:"Invalid or expired verification code"});
+        }
+
+        if (await findUserByEmail(email).select("_id")) {
+            await emailOtpModel.deleteOne({_id:otp._id});
+            return res.status(409).send({message:"An account with this email already exists"});
+        }
+
+        const consumedOtp = await emailOtpModel.findOneAndDelete({
+            _id:otp._id,
+            purpose:"register",
+            codeHash:otp.codeHash,
+            attempts:{$lt:maxOtpAttempts},
+            codeExpiresAt:{$gt:now}
+        });
+        if (!consumedOtp) {
+            return res.status(401).send({message:"Invalid or expired verification code"});
+        }
+
+        // Deleting the challenge first ensures the same code cannot create two accounts.
+        const user = await userModel.create({
+            name,
+            email,
+            age:age.value,
+            emailVerified:true,
+            emailOtpEnabled:true
+        });
+        return sendAuthSession(user,res);
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).send({message:"An account with this email already exists"});
+        }
+        console.error(error);
+        return res.status(500).send({message:"Unable to verify your email"});
+    }
+});
 
 
 
@@ -141,13 +439,10 @@ app.get("/foods",verifyToken,async (req,res)=>{
 });
 
 
-//endpoint to fetch single food by name
+// Search food names case-insensitively so partial queries return matching foods.
 app.get("/foods/:name",verifyToken,async (req,res)=>{
     const name = req.params.name;
     try{
-        // $regex is used to find pattern like name = pan,
-        //  it will show panner ,panner tika,etc
-        // $option:'i' is for case insenstivity AnuR = anur
         const food = await foodModel.find({name:{$regex:name,$options:'i'}});
         if(food.length!==0){
             res.send(food);
@@ -184,9 +479,7 @@ app.post("/track",verifyToken,async (req,res)=>{
 app.get("/track/:userId/:date",verifyToken,async (req,res)=>{
     let user = req.params.userId;
     let date = new Date(req.params.date);
-    // Date Stuff was trickie for us 
-    // In url for checking api Date format : MM-DD-YYYY
-    // in JS date.getMonth() ->[0,11] so we have to add 1 to get correct month.
+    // Convert the requested date to the legacy format stored in tracking documents.
     let strDate = date.getDate() +'/'+ (date.getMonth()+1) +'/'+ date.getFullYear();
     try{
         let foods = await trackModel.find({userId:user,eatenDate:strDate})
@@ -199,6 +492,7 @@ app.get("/track/:userId/:date",verifyToken,async (req,res)=>{
     }
 })
 
+// Read the account identity from verified token claims, never from client input.
 function getAuthenticatedEmail(req,res) {
     const email = req.auth?.email;
     if (typeof email !== "string" || email.length === 0) {
