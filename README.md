@@ -179,3 +179,5 @@ Nutrify/
 [GitHub](https://github.com/anuragino) · [LeetCode](https://leetcode.com/) · [LinkedIn](https://linkedin.com/)
 
 If you found this project useful, consider giving it a ⭐
+
+<!-- Both Vercel projects use Node.js 26.x, pinned in their package.json files. -->
