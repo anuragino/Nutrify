@@ -6,6 +6,7 @@ import "./css/home.css";
 import { Link,useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
+import API_BASE_URL from "../api";
 
 
 
@@ -33,16 +34,24 @@ export default function Home() {
         totalCaloreis: 0,
         totalProtein: 0
     })
+    const [loadError, setLoadError] = useState("")
 
     useEffect(()=>{
-        fetch(`https://nutrify-api.vercel.app/track/${loggedData.loggedUser.userid}/${date}`, {
+        setLoadError("");
+        fetch(`${API_BASE_URL}/track/${loggedData.loggedUser.userid}/${date}`, {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${loggedData.loggedUser.token}`
             }
         })
-        .then((response)=>response.json())
-        .then((data)=>{
+        .then(async (response)=>{
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load today's nutrition totals.");
+            }
+            if (!Array.isArray(data)) {
+                throw new Error("The server returned an invalid nutrition log.");
+            }
 
             let totalCopy = {
                 totalCaloreis: 0,
@@ -59,9 +68,8 @@ export default function Home() {
             // setting Total to totalCopy data
             setTotal(totalCopy);
         })
-
-        .catch((err)=>{
-            console.log(err);
+        .catch((error)=>{
+            setLoadError(error instanceof Error ? error.message : "Could not load today's nutrition totals.");
         })
     }, [loggedData])
 
@@ -91,6 +99,7 @@ export default function Home() {
                     <h1>{total.totalCaloreis} <span className="grey">Calories</span> </h1>
                     <h1>{total.totalProtein} <span className="grey">Protein</span></h1>
                 </article>
+                {loadError && <p className="error" role="alert">{loadError}</p>}
             </div>
 
 

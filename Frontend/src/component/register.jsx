@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import API_BASE_URL from "../api";
 
 export default function Register(){
 
@@ -32,21 +33,21 @@ export default function Register(){
 
     const navigate = useNavigate();
 
-    function handleSubmit(event){
+    async function handleSubmit(event){
         event.preventDefault();
-        console.log(userDetails);
 
-        fetch("https://nutrify-api.vercel.app/register",{
-            method : "POST",
-            body : JSON.stringify(userDetails),
-            headers : {
-                "Content-Type":"application/json"
+        try {
+            const response = await fetch(`${API_BASE_URL}/register`, {
+                method: "POST",
+                body: JSON.stringify(userDetails),
+                headers: { "Content-Type": "application/json" }
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to register. Please try again.");
             }
-        })
-        .then((response)=>response.json())
-        .then((data)=>{
-            setMessage({type:"success",text:data.message});
 
+            setMessage({type:"success",text:data.message});
             setUserDetails({
                 name:"",
                 email:"",
@@ -54,15 +55,13 @@ export default function Register(){
                 age:""
             })
 
-            setTimeout(()=>{
-                setMessage({type:"invisible-msg",text:"Dummy sg"});
-            },5000)
-            navigate("/login")
-
-        })
-        .catch((err)=>{
-            console.log(err);
-        })
+            navigate("/login");
+        } catch (error) {
+            setMessage({
+                type: "error",
+                text: error instanceof Error ? error.message : "Unable to register. Please try again."
+            });
+        }
     }
 
     return(
@@ -83,7 +82,7 @@ export default function Register(){
                         type={passwordVisible ? 'text' : 'password'}
                         value={userDetails.password}
                         onChange={handleInput}
-                        maxLength={8}
+                        maxLength={16}
                         placeholder="Enter password"
                         required
                     />

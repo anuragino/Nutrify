@@ -11,7 +11,7 @@ function verifyToken(req,res,next){
         jwt.verify(token,secretKey,(err,result)=>{
 
             if(!err){
-
+                req.auth = result;
                 next();
 
             }else{

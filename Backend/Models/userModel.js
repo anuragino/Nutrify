@@ -18,6 +18,15 @@ const userSchema = mongoose.Schema({
         type:Number,
         require:[true,'age is required'],
         min:[15,'Age must be greater than 15']
+    },
+    waterGoalMl:{
+        type:Number,
+        default:2000,
+        min:1,
+        validate:{
+            validator:Number.isSafeInteger,
+            message:"Water goal must be a positive whole number of milliliters"
+        }
     }
 },{timestamps:true})
 

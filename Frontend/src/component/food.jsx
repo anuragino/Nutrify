@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react"
 import { authContext } from "../contexts/authContext";
 import "./css/food.css"
+import API_BASE_URL from "../api";
 
 export default function Food(props){
     
@@ -15,8 +16,6 @@ export default function Food(props){
     useEffect(()=>{
         setFood(props.food);
         setFoodInital(props.food);
-
-        console.log(loggedData)
     },[props.food])
 
     // Function for calculating the macros that you'll eat
@@ -44,7 +43,7 @@ export default function Food(props){
     })
 
     // function to post or add foodItem in your diet
-    function trackFoodItem(){
+    async function trackFoodItem(){
         // Details obj
         let trackItem = {
             userId: loggedData.loggedUser.userid,
@@ -59,33 +58,30 @@ export default function Food(props){
             quantity:eatenQuantity
         }
 
-        console.log(trackItem);
-
-        // adding eaten Food item in the api DB
-        // there is some error in this we have to solve 
-        //  data is not fetching from api https://nutrify-api.vercel.app
-        fetch("https://nutrify-api.vercel.app/track",{
-            method:"POST",
-            body: JSON.stringify(trackItem),
-            headers:{
-                "Authorization" :`bearer ${loggedData.loggedUser.token}`,
-                "Content-Type":"application/json"
+        try {
+            const response = await fetch(`${API_BASE_URL}/track`, {
+                method: "POST",
+                body: JSON.stringify(trackItem),
+                headers: {
+                    "Authorization": `bearer ${loggedData.loggedUser.token}`,
+                    "Content-Type": "application/json"
+                }
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Could not track this food.");
             }
-        })
-        .then((response) => {
-            console.log("Response Status:", response.status);
-            return response.json();
-        })
-        .then((data) => {
-            console.log("Response Data:", data);
+
             setMessage({ type: "success", text: `${data.message} ${eatenQuantity}gm` });
             setTimeout(() => {
                 setMessage({ type: "invisible-msg", text: "Dummy sg" });
             }, 5000);
-        })
-        .catch((err) => {
-            console.log("Fetch Error:", err);
-        });
+        } catch (error) {
+            setMessage({
+                type: "error",
+                text: error instanceof Error ? error.message : "Could not track this food."
+            });
+        }
     }
 
 
