@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { toMilliliters } from "../src/utils/water.js";
+import { getProgressPercent, shiftDate, toMilliliters } from "../src/utils/water.js";
+
+test("caps progress at the configured goal", () => {
+    assert.equal(getProgressPercent(1000, 2000), 50);
+    assert.equal(getProgressPercent(3000, 2000), 100);
+    assert.equal(getProgressPercent(0, 2000), 0);
+});
+
+test("shifts dates across month and leap-day boundaries", () => {
+    assert.equal(shiftDate("2026-03-01", -1), "2026-02-28");
+    assert.equal(shiftDate("2024-03-01", -1), "2024-02-29");
+    assert.equal(shiftDate("2026-12-31", 1), "2027-01-01");
+});
 
 test("converts liter values with up to three decimal places exactly", () => {
     assert.equal(toMilliliters("1.005", "L"), 1005);
