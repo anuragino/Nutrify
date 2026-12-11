@@ -1,5 +1,22 @@
 const MILLILITERS_PER_LITER = 1000;
 
+export function shiftDate(value, days) {
+    const shifted = new Date(`${value}T12:00:00`);
+    shifted.setDate(shifted.getDate() + days);
+    const year = shifted.getFullYear();
+    const month = String(shifted.getMonth() + 1).padStart(2, "0");
+    const day = String(shifted.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+export function getProgressPercent(totalMl, goalMl) {
+    if (!Number.isFinite(totalMl) || !Number.isFinite(goalMl) || totalMl <= 0 || goalMl <= 0) {
+        return 0;
+    }
+
+    return Math.min((totalMl / goalMl) * 100, 100);
+}
+
 export function toMilliliters(value, unit) {
     const text = String(value);
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || (unit !== "ml" && unit !== "L")) {

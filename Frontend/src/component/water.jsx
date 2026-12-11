@@ -4,20 +4,25 @@ import Header from "./header";
 import "./css/water.css";
 import API_BASE_URL from "../api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCalendarDays } from "@fortawesome/free-solid-svg-icons";
-import { toMilliliters } from "../utils/water";
+import {
+    faCalendarDays,
+    faChevronLeft,
+    faChevronRight
+} from "@fortawesome/free-solid-svg-icons";
+import { getProgressPercent, shiftDate, toMilliliters } from "../utils/water";
 
 const DEFAULT_DAILY_GOAL_ML = 2000;
 const MILLILITERS_PER_LITER = 1000;
 
-function getLocalDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    // Format the local calendar day directly; converting to UTC can select yesterday for some users.
+function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+}
+
+function getLocalDate() {
+    return formatLocalDate(new Date());
 }
 
 function formatInputValue(amountMl, unit) {
@@ -58,8 +63,17 @@ export default function Water() {
     const celebrationTimer = useRef(null);
     const totalMl = entries.reduce((total, entry) => total + entry.amountMl, 0);
     const progressMl = Math.min(totalMl, goalMl);
+    const progressPercent = getProgressPercent(totalMl, goalMl);
     const isBusy = loading || saving;
     const goalAmount = goalDraft ?? formatInputValue(goalMl, goalUnit);
+    const today = getLocalDate();
+
+    function changeDateBy(days) {
+        const nextDate = shiftDate(date, days);
+        if (nextDate <= today) {
+            setDate(nextDate);
+        }
+    }
 
     useEffect(() => () => {
         if (celebrationTimer.current) {
@@ -238,126 +252,175 @@ export default function Water() {
                 <p>Log your water and see your total for the day.</p>
             </header>
 
-            <section className="water-card" aria-labelledby="water-progress-title">
-                <div className="water-date">
-                    <div className="water-date-copy">
-                        <label htmlFor="water-date">Log date</label>
-                        <p>{formatDateLabel(date)}</p>
-                    </div>
-                    <div className="water-date-field">
-                        <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
-                        <input
-                            id="water-date"
-                            className="water-date-input"
-                            type="date"
-                            value={date}
-                            max={getLocalDate()}
-                            required
-                            disabled={isBusy}
-                            onChange={(event) => setDate(event.target.value)}
-                        />
-                    </div>
-                </div>
-
-                <div className="water-total">
-                    <h2 id="water-progress-title">{formatVolume(totalMl)}</h2>
-                    <p>of {formatVolume(goalMl)} daily goal</p>
-                </div>
-                <progress
-                    className="water-progress"
-                    max={goalMl}
-                    value={progressMl}
-                    aria-label={`${totalMl} ml logged toward a ${goalMl} ml daily goal`}
-                />
-
-                <form className="water-goal-form" onSubmit={saveGoal}>
-                    <label htmlFor="water-goal">Daily goal</label>
-                    <div className="water-input-controls">
-                        <input
-                            id="water-goal"
-                            type="number"
-                            min={goalUnit === "L" ? "0.001" : "1"}
-                            step={goalUnit === "L" ? "0.001" : "1"}
-                            value={goalAmount}
-                            disabled={isBusy}
-                            onChange={(event) => setGoalDraft(event.target.value)}
-                        />
-                        <select
-                            aria-label="Daily goal unit"
-                            value={goalUnit}
-                            disabled={isBusy}
-                            onChange={(event) => {
-                                const nextUnit = event.target.value;
-                                const currentGoalMl = toMilliliters(goalAmount, goalUnit);
-                                setGoalUnit(nextUnit);
-                                setGoalDraft(
-                                    currentGoalMl === null
-                                        ? ""
-                                        : formatInputValue(currentGoalMl, nextUnit)
-                                );
-                            }}
+            <section className="water-card" aria-label="Daily water intake">
+                <div className="water-dashboard">
+                    <section className="water-progress-panel" aria-labelledby="water-progress-title">
+                        <h2 id="water-progress-title">Daily progress</h2>
+                        <div
+                            className="water-progress-ring"
+                            role="progressbar"
+                            aria-label="Water intake progress"
+                            aria-valuemin={0}
+                            aria-valuemax={goalMl}
+                            aria-valuenow={progressMl}
+                            aria-valuetext={`${formatVolume(totalMl)} of ${formatVolume(goalMl)}`}
+                            style={{ "--progress": `${progressPercent}%` }}
                         >
-                            <option value="ml">ml</option>
-                            <option value="L">L</option>
-                        </select>
-                        <button className="btn water-save-goal" type="submit" disabled={isBusy}>
-                            Save goal
-                        </button>
-                    </div>
-                </form>
+                            <div className="water-ring-content">
+                                <p className="water-ring-total">{formatVolume(totalMl)}</p>
+                                <p className="water-ring-goal">of {formatVolume(goalMl)} goal</p>
+                                <p className="water-ring-percent">{Math.round(progressPercent)}% complete</p>
+                            </div>
+                        </div>
+                        <p className="water-progress-caption">
+                            {totalMl >= goalMl
+                                ? `Goal reached. Your target stays ${formatVolume(goalMl)}.`
+                                : `${(goalMl - totalMl).toLocaleString()} ml to reach your goal.`}
+                        </p>
+                    </section>
 
-                <form className="water-entry-form" onSubmit={handleSubmit}>
-                    <label htmlFor="water-amount">Amount</label>
-                    <div className="water-input-controls">
-                        <input
-                            id="water-amount"
-                            type="number"
-                            min={amountUnit === "L" ? "0.001" : "1"}
-                            step={amountUnit === "L" ? "0.001" : "1"}
-                            value={amount}
-                            disabled={isBusy}
-                            onChange={(event) => setAmount(event.target.value)}
-                        />
-                        <select
-                            aria-label="Water amount unit"
-                            value={amountUnit}
-                            disabled={isBusy}
-                            onChange={(event) => {
-                                const nextUnit = event.target.value;
-                                const currentAmountMl = toMilliliters(amount, amountUnit);
-                                setAmountUnit(nextUnit);
-                                if (currentAmountMl !== null) {
-                                    setAmount(formatInputValue(currentAmountMl, nextUnit));
-                                }
-                            }}
-                        >
-                            <option value="ml">ml</option>
-                            <option value="L">L</option>
-                        </select>
-                        <button className="btn water-add-button" type="submit" disabled={isBusy}>
-                            Add water
-                        </button>
-                    </div>
-                </form>
+                    <section className="water-controls-panel" aria-label="Water log controls">
+                        <div className="water-date">
+                            <div className="water-date-navigation">
+                                <button
+                                    type="button"
+                                    className="water-date-arrow"
+                                    aria-label="Previous day"
+                                    disabled={isBusy}
+                                    onClick={() => changeDateBy(-1)}
+                                >
+                                    <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+                                </button>
+                                <div className="water-date-copy">
+                                    <label htmlFor="water-date">Intake date</label>
+                                    <p>{formatDateLabel(date)}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="water-date-arrow"
+                                    aria-label="Next day"
+                                    disabled={isBusy || date >= today}
+                                    onClick={() => changeDateBy(1)}
+                                >
+                                    <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                className="water-today-button"
+                                disabled={isBusy || date === today}
+                                onClick={() => setDate(today)}
+                            >
+                                Today
+                            </button>
+                            <div className="water-date-field">
+                                <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+                                <input
+                                    id="water-date"
+                                    className="water-date-input"
+                                    type="date"
+                                    value={date}
+                                    max={today}
+                                    required
+                                    disabled={isBusy}
+                                    onChange={(event) => setDate(event.target.value)}
+                                />
+                            </div>
+                        </div>
 
-                <div className="water-quick-add" role="group" aria-label="Quick add water">
-                    {[250, 500].map((quickAmount) => (
-                        <button
-                            key={quickAmount}
-                            type="button"
-                            className="water-quick-button"
-                            disabled={isBusy}
-                            onClick={() => logWater(quickAmount)}
-                        >
-                            +{quickAmount} ml
-                        </button>
-                    ))}
+                        <form className="water-goal-form" onSubmit={saveGoal}>
+                            <div className="water-form-heading">
+                                <label htmlFor="water-goal">Daily goal</label>
+                                <p>Current target: {formatVolume(goalMl)}</p>
+                            </div>
+                            <div className="water-input-controls">
+                                <input
+                                    id="water-goal"
+                                    type="number"
+                                    min={goalUnit === "L" ? "0.001" : "1"}
+                                    step={goalUnit === "L" ? "0.001" : "1"}
+                                    value={goalAmount}
+                                    disabled={isBusy}
+                                    onChange={(event) => setGoalDraft(event.target.value)}
+                                />
+                                <select
+                                    aria-label="Daily goal unit"
+                                    value={goalUnit}
+                                    disabled={isBusy}
+                                    onChange={(event) => {
+                                        const nextUnit = event.target.value;
+                                        const currentGoalMl = toMilliliters(goalAmount, goalUnit);
+                                        setGoalUnit(nextUnit);
+                                        setGoalDraft(
+                                            currentGoalMl === null
+                                                ? ""
+                                                : formatInputValue(currentGoalMl, nextUnit)
+                                        );
+                                    }}
+                                >
+                                    <option value="ml">ml</option>
+                                    <option value="L">L</option>
+                                </select>
+                                <button className="btn water-save-goal" type="submit" disabled={isBusy}>
+                                    Save goal
+                                </button>
+                            </div>
+                        </form>
+
+                        <form className="water-entry-form" onSubmit={handleSubmit}>
+                            <label htmlFor="water-amount">Add water</label>
+                            <div className="water-input-controls">
+                                <input
+                                    id="water-amount"
+                                    type="number"
+                                    min={amountUnit === "L" ? "0.001" : "1"}
+                                    step={amountUnit === "L" ? "0.001" : "1"}
+                                    value={amount}
+                                    disabled={isBusy}
+                                    onChange={(event) => setAmount(event.target.value)}
+                                />
+                                <select
+                                    aria-label="Water amount unit"
+                                    value={amountUnit}
+                                    disabled={isBusy}
+                                    onChange={(event) => {
+                                        const nextUnit = event.target.value;
+                                        const currentAmountMl = toMilliliters(amount, amountUnit);
+                                        setAmountUnit(nextUnit);
+                                        if (currentAmountMl !== null) {
+                                            setAmount(formatInputValue(currentAmountMl, nextUnit));
+                                        }
+                                    }}
+                                >
+                                    <option value="ml">ml</option>
+                                    <option value="L">L</option>
+                                </select>
+                                <button className="btn water-add-button" type="submit" disabled={isBusy}>
+                                    Add
+                                </button>
+                            </div>
+                        </form>
+
+                        <div className="water-quick-add" role="group" aria-label="Quick add water">
+                            {[250, 500].map((quickAmount) => (
+                                <button
+                                    key={quickAmount}
+                                    type="button"
+                                    className="water-quick-button"
+                                    disabled={isBusy}
+                                    onClick={() => logWater(quickAmount)}
+                                >
+                                    +{quickAmount} ml
+                                </button>
+                            ))}
+                        </div>
+                        <p className="water-goal-note">Your daily goal stays fixed until you choose to edit it.</p>
+                    </section>
                 </div>
-                <p className="water-goal-note">Your needs may vary; use the goal as a tracking guide.</p>
             </section>
 
             <section className="water-history" aria-labelledby="water-history-title">
-                <h2 id="water-history-title">Entries</h2>
+                <h2 id="water-history-title">Entries for {formatDateLabel(date)}</h2>
                 {loading ? (
                     <p role="status">Loading water entries...</p>
                 ) : entries.length > 0 ? (
