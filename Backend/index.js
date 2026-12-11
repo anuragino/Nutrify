@@ -1,7 +1,6 @@
 const express = require('express')
 const mongoose = require('mongoose')
 const bcrpt = require('bcryptjs')
-const jwt = require('jsonwebtoken')
 const cors = require('cors')
 
 
@@ -12,6 +11,7 @@ const trackModel = require("./Models/trackingModel")
 const waterModel = require("./Models/waterModel")
 const verifyToken = require('./verifyToken')
 const { isValidDateOnly, isValidAmountMl } = require("./utils/waterValidation")
+const { createAuthToken } = require("./utils/jwt")
 
 
 // To hide private Keys and urls
@@ -96,16 +96,17 @@ app.post('/login',async (req,res)=>{
                 if(success==true){
                     
                     const secretKey = process.env.secretKey;
-                    jwt.sign({email:userCred.email},secretKey,(err,token)=>{
-                        
-                        if(!err){
-                            res.send({message:"Login Success",token:token,userid:user._id,name:user.name});
+                    if (typeof secretKey !== "string" || secretKey.length === 0) {
+                        return res.status(500).send({message:"Authentication is not configured"});
+                    }
 
-                        }
-                        else{
-                            res.send({message:"Invalid Token"})
-                        }
-                    })
+                    try {
+                        const token = createAuthToken({email:userCred.email},secretKey);
+                        res.send({message:"Login Success",token,userid:user._id,name:user.name});
+                    } catch (err) {
+                        console.error(err);
+                        res.status(500).send({message:"Error while creating token"});
+                    }
                 }
                 else{
                     res.status(403).send({message:"Incorrect password"})

@@ -1,26 +1,23 @@
-const jwt = require('jsonwebtoken')
 const dotEnv = require("dotenv");
 dotEnv.config({path:"./config.env"});
+const { verifyAuthToken } = require("./utils/jwt");
 
 function verifyToken(req,res,next){
+    const secretKey = process.env.secretKey;
+    if (typeof secretKey !== "string" || secretKey.length === 0) {
+        return res.status(500).send({message:"Authentication is not configured"});
+    }
 
-    if(req.headers.authorization!==undefined){
-        let token = req.headers.authorization.split(' ')[1];
+    const token = req.headers.authorization?.split(/\s+/)[1];
+    if (!token) {
+        return res.status(401).send({message:"Please send a token"});
+    }
 
-        const secretKey = process.env.secretKey;
-        jwt.verify(token,secretKey,(err,result)=>{
-
-            if(!err){
-                req.auth = result;
-                next();
-
-            }else{
-                res.status(403).send({message:"Invalid Token"})
-            }
-        })
-
-    }else{
-        res.send({message:"Please send a token"})
+    try {
+        req.auth = verifyAuthToken(token,secretKey);
+        next();
+    } catch (err) {
+        res.status(403).send({message:"Invalid Token"});
     }
 }
 
