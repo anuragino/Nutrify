@@ -1,206 +1,365 @@
-  /* Diet */
-  .diet-container{
-    align-items: flex-start;
-    justify-content: initial;
-    row-gap: 20px;
+.diet-container {
+    align-items: stretch;
+    justify-content: flex-start;
     flex-direction: column;
-    padding: 30px 20px;
-    padding-bottom: 100px;
-  
-  }
+    gap: 18px;
+    padding-top: 20px;
+}
 
-  
-  .item {
+.diet-heading {
+    display: grid;
+    gap: 5px;
+}
+
+.diet-eyebrow {
+    margin: 0;
+    color: #6b8d72;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.diet-heading h1 {
+    margin: 0;
+    color: #243b2a;
+    font-size: clamp(2rem, 7vw, 2.7rem);
+    line-height: 1.08;
+}
+
+.diet-heading > p:last-child {
+    margin: 0;
+}
+
+.logdate {
+    display: flex;
     width: 100%;
-    padding: 20px 20px 10px 20px;
-    background-color: var(--back-faded);
-    border-radius: 20px;
-    color: var(--main-color);
-  }
-  
-  .logdate{
-    height: 4.5rem;
-  }
+    align-items: center;
+    justify-content: flex-start;
+}
 
-  .logout{
-    width: fit-content;
+.date-input-container {
     position: relative;
-    left: 18rem;
-    bottom: 3.3rem; 
-    padding: 10px;
-    background-color: #9affae;
-    border-radius: 50%;
-  }
+    display: grid;
+    width: min(100%, 240px);
+    gap: 6px;
+}
 
-  .log-icon{
-    height: 1.85rem;
-    color: #308641;
-  }
-  
-  .eat-food{
+.date-input-label {
+    color: #526357;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.date-input-display {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    min-height: 46px;
     align-items: center;
-  }
+    padding: 10px 42px 10px 13px;
+    border: 1px solid #d5e0d6;
+    border-radius: 12px;
+    background: #fff;
+    color: #314338;
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+}
 
-  .ad-text{
-    display: block;
-    width: 145px;
-  }
-
-  .eat-food img{
-    width: 70%;
-    cursor: pointer;
-  }
-
-  .nut-info{
-    display: flex;
-    width: 100%;
-  }
-
-  .cal-img{
-    width: 4rem;
-  }
-
-  .nut-img1{
-    width: 50px;
-  }
-
-  .cal-div{
-    padding: 0 0;
-  }
-
-  .tol-cal{
-    display: flex;
-    column-gap: 5rem;
-    align-items: center;
-    padding-left: 20px;
-  }
-
-  .nt {
-    display: flex;
-    flex-direction: column;
-    row-gap: 5px;
-    justify-content: center;
-    align-items: center;
-    width: 70%;
-    padding: 10px 10px;
-  }
-
-  .n-title{
-    color: #2C3C4D;
-  }
-
-  @media only screen and (min-width: 500px) {
-    .diet-container{
-      padding: 30px 120px;
-    }
-    .eat-food{
-      padding-bottom: 50px;
-    }
-    .eat-food img{
-      width: 30%;
-    }
-
-    .item{
-      display: flex;
-      align-items: center;
-      column-gap: 5rem;
-    }
-
-    .cal-img{
-      width: 4.5rem;
-    }
-
-    .tol-cal{
-      width: 40%;
-      column-gap: 4rem;
-    }
-
-    .nut-img1{
-      width: 64px;
-    }
-
-    .nut-info{
-      width: 70%;
-    }
-
-    .nutrient{
-      text-align: center;
-    }
-
-    .item>h3{
-      width: 40%;
-    }
-
-    .cal-div{
-      padding: 10px 20px;
-    }
-  
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /* Container for date input and icon */
-  .date-input-container {
-    position: relative;
-    display: inline-block;
-    width: 200px;
-  }
-  
-  /* Styling for the date input */
-  .styled-date-input {
-    appearance: none;
-    padding: 10px 30px 10px 10px; /* Adjust padding for icon */
-    font-size: 16px;
-    border: 2px solid #9affae;
-    border-radius: 5px;
-    width: 100%;
-    background-color: white;
-    cursor: pointer; /* Show pointer cursor when hovering */
-  }
-
-  .styled-date-input:hover{
-    border: none;
-    border: 2px solid #bfbfbf;
-  }
-  
-  
-
-  
-  /* Styling for the FontAwesome icon */
-  .calendar-icon {
+.styled-date-input {
     position: absolute;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    color: var(--main-color); /* Color for the calendar icon */
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 100%;
+    height: 46px;
+    opacity: 0;
     cursor: pointer;
-    z-index: 1; /* Ensure the icon is clickable */
-  }
-  
+}
 
-  .styled-date-input:focus{
-    border: none;
-    outline: none;
-  }
+.date-input-container:focus-within .date-input-display {
+    outline: 3px solid rgba(49, 130, 71, 0.24);
+    outline-offset: 2px;
+}
 
+.date-input-container label {
+    position: absolute;
+    right: 14px;
+    bottom: 13px;
+    z-index: 1;
+    color: var(--main-color);
+    pointer-events: none;
+}
 
+.diet-summary,
+.diet-entry,
+.diet-entries {
+    width: 100%;
+    border: 1px solid #e3ebe4;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(37, 77, 44, 0.055);
+}
 
-  
+.diet-summary {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+}
+
+.tol-cal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.diet-summary-title {
+    min-width: 0;
+}
+
+.diet-summary-title h2 {
+    margin: 5px 0 0;
+    color: #2f4334;
+    font-size: 1.1rem;
+}
+
+.diet-summary .nutrient {
+    display: grid;
+    flex: 0 0 auto;
+    justify-items: center;
+    gap: 5px;
+    min-width: 88px;
+    padding: 10px;
+    border-radius: 14px;
+    background: #f0f7ef;
+    text-align: center;
+}
+
+.cal-img,
+.nut-img1 {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.diet-summary .nut-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.diet-summary .nutrient {
+    min-width: 0;
+    padding: 10px 4px;
+    border: 1px solid #edf1ed;
+    background: #fbfcfb;
+}
+
+.diet-summary .n-value {
+    font-size: 0.76rem;
+}
+
+.diet-entries {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.diet-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.diet-section-heading h2 {
+    margin: 5px 0 0;
+    color: #2f4334;
+    font-size: 1.28rem;
+}
+
+.diet-entry-count {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eaf5e9;
+    color: #357344;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.diet-entry {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+}
+
+.diet-entry-title h3 {
+    margin: 0 0 4px;
+    color: #324638;
+    font-size: 1rem;
+}
+
+.diet-entry-title p {
+    margin: 0;
+    color: #718076;
+    font-size: 0.82rem;
+}
+
+.diet-entry .nut-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.nt {
+    display: grid;
+    min-width: 0;
+    justify-items: center;
+    gap: 4px;
+    padding: 9px 4px;
+    border-radius: 11px;
+    background: #f7faf6;
+    text-align: center;
+}
+
+.n-title {
+    margin: 0;
+    color: #78857a;
+    font-size: 0.68rem;
+}
+
+.nt .n-value {
+    margin: 0;
+    color: #34493a;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.diet-additional-nutrients {
+    grid-column: 1 / -1;
+    border-top: 1px solid #edf1ed;
+    padding-top: 10px;
+}
+
+.diet-additional-nutrients summary {
+    width: fit-content;
+    color: #4b7453;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.additional-nutrient-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 10px;
+}
+
+.additional-nutrient-grid > div {
+    display: grid;
+    gap: 3px;
+    padding: 9px;
+    border-radius: 10px;
+    background: #f7faf6;
+}
+
+.additional-nutrient-grid span {
+    color: #78857a;
+    font-size: 0.7rem;
+}
+
+.additional-nutrient-grid strong {
+    color: #34493a;
+    font-size: 0.8rem;
+}
+
+.diet-loading {
+    margin: 0;
+    padding: 18px;
+    color: #718076;
+    text-align: center;
+}
+
+.eat-food {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 18px;
+    border: 1px dashed #d5e2d6;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.72);
+    text-align: center;
+}
+
+.eat-food img {
+    width: min(48%, 150px);
+    max-height: 120px;
+    object-fit: contain;
+}
+
+.eat-food h3 {
+    margin: 0;
+    color: #34493a;
+    font-size: 1rem;
+}
+
+.eat-food p {
+    max-width: 360px;
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+.eat-food .btn {
+    width: auto;
+    min-width: 150px;
+    margin-top: 4px;
+}
+
+@media (min-width: 700px) {
+    .diet-container {
+        max-width: 1120px;
+        margin-right: auto;
+        margin-left: auto;
+        gap: 20px;
+        padding-top: 38px;
+    }
+
+    .diet-summary {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+    }
+
+    .diet-summary .nut-info {
+        gap: 10px;
+    }
+
+    .diet-summary .nutrient {
+        padding: 13px 8px;
+    }
+
+    .diet-entry {
+        grid-template-columns: minmax(180px, 0.75fr) minmax(0, 1.25fr);
+        align-items: center;
+        gap: 20px;
+        padding: 18px 20px;
+    }
+
+    .diet-entry .nut-info,
+    .diet-additional-nutrients {
+        grid-column: 1 / -1;
+    }
+
+    .diet-entry .nut-info {
+        gap: 10px;
+    }
+
+    .diet-entries {
+        padding: 8px 0;
+    }
+}

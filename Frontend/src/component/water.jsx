@@ -9,6 +9,7 @@ import {
     faChevronLeft,
     faChevronRight
 } from "@fortawesome/free-solid-svg-icons";
+import { formatDateDisplay } from "../utils/date";
 import { getProgressPercent, shiftDate, toMilliliters } from "../utils/water";
 
 const DEFAULT_DAILY_GOAL_ML = 2000;
@@ -36,15 +37,6 @@ function formatVolume(amountMl) {
         maximumFractionDigits: 3
     });
     return `${amountMl.toLocaleString()} ml / ${liters} L`;
-}
-
-function formatDateLabel(value) {
-    return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric"
-    });
 }
 
 export default function Water() {
@@ -298,7 +290,7 @@ export default function Water() {
                                 </button>
                                 <div className="water-date-copy">
                                     <label htmlFor="water-date">Intake date</label>
-                                    <p>{formatDateLabel(date)}</p>
+                                    <p>{formatDateDisplay(date)}</p>
                                 </div>
                                 <button
                                     type="button"
@@ -320,9 +312,14 @@ export default function Water() {
                             </button>
                             <div className="water-date-field">
                                 <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+                                <span className="water-date-display" aria-hidden="true">
+                                    {formatDateDisplay(date)}
+                                </span>
                                 <input
                                     id="water-date"
                                     className="water-date-input"
+                                    aria-label="Select water intake date"
+                                    lang="en-GB"
                                     type="date"
                                     value={date}
                                     max={today}
@@ -425,7 +422,7 @@ export default function Water() {
             </section>
 
             <section className="water-history" aria-labelledby="water-history-title">
-                <h2 id="water-history-title">Entries for {formatDateLabel(date)}</h2>
+                <h2 id="water-history-title">Entries for {formatDateDisplay(date)}</h2>
                 {loading ? (
                     <p role="status">Loading water entries...</p>
                 ) : entries.length > 0 ? (

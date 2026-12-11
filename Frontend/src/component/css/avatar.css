@@ -1,0 +1,36 @@
+.nutrify-avatar {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.nutrify-avatar-image {
+    object-fit: cover;
+}
+
+.nutrify-avatar--leaf {
+    background: #e7f5e9;
+    color: #308641;
+}
+
+.nutrify-avatar--apple {
+    background: #ffe9e8;
+    color: #c83d42;
+}
+
+.nutrify-avatar--carrot {
+    background: #fff0dc;
+    color: #d26a18;
+}
+
+.nutrify-avatar--seedling {
+    background: #edf5dc;
+    color: #6b8f32;
+}
+
+.nutrify-avatar--fish {
+    background: #e3f2f5;
+    color: #287c91;
+}

@@ -29,7 +29,9 @@ test("continues to verify existing HS256 token format", () => {
 
 test("rejects tokens with an invalid signature", () => {
     const token = createAuthToken({email:"user@example.test"},secretKey);
-    const alteredToken = `${token.slice(0,-1)}${token.endsWith("a") ? "b" : "a"}`;
+    const [header,payload,signature] = token.split(".");
+    const alteredSignature = `${signature[0] === "a" ? "b" : "a"}${signature.slice(1)}`;
+    const alteredToken = `${header}.${payload}.${alteredSignature}`;
 
     assert.throws(() => verifyAuthToken(alteredToken,secretKey));
 });

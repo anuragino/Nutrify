@@ -1,4 +1,5 @@
 const { createAuthToken } = require("./jwt");
+const { getProfilePictureData } = require("./profilePicture");
 
 // Return the same session shape for password, Google, and email-code authentication.
 function sendAuthSession(user, res) {
@@ -13,7 +14,8 @@ function sendAuthSession(user, res) {
             message: "Login Success",
             token,
             userid: user._id,
-            name: user.name
+            name: user.name,
+            ...getProfilePictureData(user)
         });
     } catch (error) {
         console.error(error);

@@ -169,6 +169,7 @@
 }
 
 .water-date-field {
+    position: relative;
     display: flex;
     grid-column: 1 / -1;
     align-items: center;
@@ -183,40 +184,24 @@
 }
 
 .water-date-input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
     width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    border: 0;
-    outline: none;
-    background: transparent;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.water-date-display {
     color: #2c3c4d;
     font: inherit;
+    pointer-events: none;
 }
 
-.water-date-input::-webkit-calendar-picker-indicator {
-    position: static;
-    z-index: auto;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    padding: 0;
-    transform: none;
-    opacity: 1;
-    background: transparent;
-}
-
-.water-date-input::-webkit-datetime-edit-fields-wrapper {
-    justify-content: flex-start;
-    border-radius: 0;
-}
-
-.water-date-input::-webkit-datetime-edit-month-field,
-.water-date-input::-webkit-datetime-edit-day-field,
-.water-date-input::-webkit-datetime-edit-year-field {
-    padding: 2px;
-    border-radius: 0;
-    background: transparent;
-    color: #2c3c4d;
+.water-date-field:focus-within {
+    outline: 2px solid #8bcf98;
+    outline-offset: 2px;
 }
 
 .water-form-heading {
