@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react"
 import { authContext } from "../contexts/authContext";
 import "./css/food.css"
 import API_BASE_URL from "../api";
+import { formatLocalDate } from "../utils/date";
 
 export default function Food(props){
     
@@ -56,7 +57,8 @@ export default function Food(props){
                 fiber:food.fiber,
                 calories:food.calories
             },
-            quantity:eatenQuantity
+            quantity:eatenQuantity,
+            eatenDate:formatLocalDate(new Date())
         }
 
         try {

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const { getFoodLogDate } = require("../utils/foodDate")
 
 // Schema
 const trackSchema = mongoose.Schema({
@@ -22,7 +23,7 @@ const trackSchema = mongoose.Schema({
     },
     eatenDate:{
         type:String,
-        default: new Date().toLocaleDateString()
+        default: getFoodLogDate
     },
     quantity:{
         type:Number,
