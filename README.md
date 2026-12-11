@@ -29,6 +29,7 @@
 - [Tech Stack](#-tech-stack)
 - [Architecture](#-architecture)
 - [Engineering Highlights](#-engineering-highlights)
+- [Branching Strategy](#-branching-strategy)
 - [Getting Started](#-getting-started)
 - [Run with Docker](#-run-with-docker)
 - [CI/CD](#-cicd)
@@ -89,6 +90,12 @@ flowchart LR
 - **JWT-based authentication** to protect user data and personalised routes.
 - **Containerized with Docker** for consistent builds across development and production.
 - **Automated testing and deployment** using GitHub Actions CI on every push.
+
+---
+
+## 🌿 Branching Strategy
+
+See [BRANCHING_STRATEGY.md](./BRANCHING_STRATEGY.md) for the feature-to-pre-deployment promotion flow and merge-commit rollback procedure.
 
 ---
 
