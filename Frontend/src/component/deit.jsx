@@ -7,6 +7,7 @@ import { faCalendar,faRightFromBracket } from "@fortawesome/free-solid-svg-icons
 import TypingText from "./Animation/typingText";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../api";
+import { formatLocalDate, getLocalDateRange } from "../utils/date";
 
  
 
@@ -22,7 +23,7 @@ export default function Diet(){
     const [loadError, setLoadError] = useState("")
 
     // current Date diet Track
-    const [date, setDate] = useState(formatDate(new Date())); // Initialize with formatted today's date
+    const [date, setDate] = useState(formatLocalDate(new Date()));
 
     // Initialy when you hadn't eaten
     let [total, setTotal] = useState({
@@ -33,24 +34,11 @@ export default function Diet(){
         totalFiber: 0
     })
 
-    // Format date to YYYY-MM-DD
-    function formatDate(date) {
-        const year = date.getFullYear();
-        let month = date.getMonth() + 1;
-        if (month < 10) {
-            month = `0${month}`; // prepend 0 if month is less than 10 (to match format)
-        }
-        let day = date.getDate();
-        if (day < 10) {
-            day = `0${day}`; // prepend 0 if day is less than 10 (to match format)
-        }
-        return `${year}-${month}-${day}`;
-    }
-
     // it'll be called when the date changes (fetch will be called and setItems will happen)
     useEffect(()=>{
         setLoadError("");
-        fetch(`${API_BASE_URL}/track/${loggedData.loggedUser.userid}/${date}`, {
+        const range = new URLSearchParams(getLocalDateRange(date));
+        fetch(`${API_BASE_URL}/track/${loggedData.loggedUser.userid}/${date}?${range}`, {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${loggedData.loggedUser.token}`
