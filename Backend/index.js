@@ -72,7 +72,9 @@ const connectToDatabase = async()=>{
 }
 
 
-connectToDatabase()
+if (process.env.NODE_ENV !== "test") {
+    connectToDatabase();
+}
 
 const app = express()
 const googleAuthClient = new OAuth2Client()
@@ -638,9 +640,14 @@ app.post("/foods/identify",verifyToken,handleFoodImageUpload,async (req,res) => 
 
 // Search food names case-insensitively so partial queries return matching foods.
 app.get("/foods/:name",verifyToken,async (req,res)=>{
-    const name = req.params.name;
+    const name = req.params.name.trim();
+    if (!name || name.length > 100) {
+        return res.status(400).send({message:"Food search terms must be between 1 and 100 characters."});
+    }
+
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     try{
-        const food = await foodModel.find({name:{$regex:name,$options:'i'}});
+        const food = await foodModel.find({name:{$regex:escapedName,$options:'i'}});
         if(food.length!==0){
             res.send(food);
         }
@@ -1309,14 +1316,37 @@ app.post("/water",verifyToken,async (req,res)=>{
     }
 });
 
-app.listen(8000,()=>{
-    console.log("Connection Established")
-})
-
 app.get('/',(req,res,next)=>{
     res.status(200).json({
-      message:'bad request'
+      message:'Nutrify API is running'
     })
 })
+
+app.use((req,res) => {
+    res.status(404).send({message:"Endpoint not found."});
+});
+
+app.use((error,req,res,next) => {
+    if (res.headersSent) return next(error);
+
+    const status = error.type === "entity.parse.failed"
+        ? 400
+        : error.status === 413
+            ? 413
+            : 500;
+    if (status === 500) console.error(error);
+    const message = status === 400
+        ? "Request body contains invalid JSON."
+        : status === 413
+            ? "Request body is too large."
+            : "Internal server error.";
+    return res.status(status).send({message});
+});
+
+if (require.main === module) {
+    app.listen(8000,()=>{
+        console.log("Connection Established")
+    })
+}
 
 module.exports = app;

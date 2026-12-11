@@ -8,13 +8,13 @@ function verifyToken(req,res,next){
         return res.status(500).send({message:"Authentication is not configured"});
     }
 
-    const token = req.headers.authorization?.split(/\s+/)[1];
-    if (!token) {
-        return res.status(401).send({message:"Please send a token"});
+    const bearerMatch = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization || "");
+    if (!bearerMatch) {
+        return res.status(401).send({message:"Please send a valid bearer token"});
     }
 
     try {
-        req.auth = verifyAuthToken(token,secretKey);
+        req.auth = verifyAuthToken(bearerMatch[1],secretKey);
         next();
     } catch (err) {
         res.status(403).send({message:"Invalid Token"});
