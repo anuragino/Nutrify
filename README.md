@@ -1,41 +1,181 @@
+<div align="center">
+
 # 🍀 Nutrify
-Nutrify is a dynamic nutrition tracker  web application powered by MongoDB, React, and Express. Users can log meals, monitor daily intake of calories,protein, and carbohydrates, and view past logs. With a sleek UI, it offers effortless meal tracking on-the-go, enhancing user experience and promoting healthier lifestyles.
+
+**A full-stack nutrition tracker to log meals, monitor calories and macros, and build healthier eating habits.**
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/aeaf41a5-a63c-4424-b06d-12c4ca1dad18" width="48%" />   
-  &nbsp;&nbsp;&nbsp; &nbsp;
+  <img src="https://github.com/user-attachments/assets/aeaf41a5-a63c-4424-b06d-12c4ca1dad18" width="48%" />
+  &nbsp;&nbsp;
   <img src="https://github.com/user-attachments/assets/1929b3ad-55b6-4d12-8f9f-be03b6ec4af9" width="48%" />
 </p>
 
+---
 
+## 📑 Table of Contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [Engineering Highlights](#-engineering-highlights)
+- [Getting Started](#-getting-started)
+- [Run with Docker](#-run-with-docker)
+- [CI/CD](#-cicd)
+- [Project Structure](#-project-structure)
+- [Author](#-author)
 
 ---
-## 🛠️ Technologies Used
 
-- **React (Frontend):** JavaScript library for dynamic UIs, component-based, promotes reusability.
-- **Node.js (Runtime Environment):** Server-side JavaScript runtime, enables backend development with JavaScript.
-- **Express.js (Backend):** Minimalist Node.js framework for building scalable, efficient backend APIs.
-- **MongoDB (Database):** NoSQL database, flexible JSON-like documents, high performance, scalability.
+## 📖 Overview
 
-## 🍽️ Features
+Nutrify helps people understand what they eat. Users sign up, log meals through the day, and see their calorie, protein, and carbohydrate intake at a glance. Past logs are always one click away, so it's easy to spot dietary patterns over time.
 
-- **Meal Logging:** Log your daily meals effortlessly, keeping track of what you eat throughout the day.
-- **Nutrition Tracking:**  Monitor your intake of calories, protein, and carbohydrates to maintain a balanced diet.
-- **Meal History:** Access logs of past meals for reference and analysis of dietary patterns.
-- **Blog Reading:** Explore a curated selection of nutrition-related articles for valuable insights and tips.
+The backend is a RESTful API built with **Node.js, Express.js, and MongoDB**, secured with **JWT-based authentication**. The whole app is **containerized with Docker** and ships through a **GitHub Actions** pipeline for automated testing and deployment.
 
-## 🌟 Usage
+---
 
-1. **Sign Up and Log In:** Create an account with your email to unlock Nutrify's full features. Log in to access your personalized dashboard.
-2. **Track Your Meals:**  Log your meals throughout the day to monitor your calorie, protein, and carbohydrate intake.
-3. **View Past Logs:**  Navigate to the history section to review your previous meal logs and track your progress over time.
-4.  **Read Nutrition Articles:**   Check out the "Articles" section to explore a variety of nutrition-related topics and stay informed.
+## ✨ Features
 
-## 🚦 Running the Project
+| Feature | Description |
+| --- | --- |
+| 🔐 **Secure Authentication** | Sign up and log in with email; sessions are protected with JWT. |
+| 🍽️ **Meal Logging** | Log meals throughout the day with minimal effort. |
+| 📊 **Nutrition Tracking** | Monitor daily calories, protein, and carbohydrates to keep your diet balanced. |
+| 🗂️ **Meal History** | Review past logs to analyse dietary patterns and track progress. |
+| 📰 **Nutrition Articles** | Read a curated set of nutrition articles for tips and insights. |
+| 📱 **Responsive UI** | Clean interface designed for quick, on-the-go tracking. |
 
-1. **Clone the Repository:** `git clone https://github.com/anuragino/Nutrify`
-2. **Navigate to the Project Directory:** `cd Nutrify/Frontend` and `cd Nutrify/Backend`
-3. **Install Dependencies:** `npm install` in both Directory.
-4. Run in Backend `npm index.js` to start the server.
-5. Run in Frontend `npm run dev` to get the project started.
+---
 
+## 🛠️ Tech Stack
+
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| **Frontend** | React | Component-based, reusable UI |
+| **Backend** | Node.js, Express.js | REST API and business logic |
+| **Database** | MongoDB | Flexible, document-based storage for users and meal logs |
+| **Auth** | JSON Web Tokens (JWT) | Stateless, secure authentication |
+| **DevOps** | Docker, GitHub Actions | Containerization and CI/CD |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    A[React Client] -->|REST + JWT| B[Express.js API]
+    B --> C[(MongoDB)]
+    D[GitHub Actions] -->|Test & Deploy| E[Docker Image]
+    E --> B
+```
+
+---
+
+## 🧠 Engineering Highlights
+
+- **RESTful API design** with Node.js and Express.js, separating the client and server into independent `Frontend` and `Backend` projects.
+- **JWT-based authentication** to protect user data and personalised routes.
+- **Containerized with Docker** for consistent builds across development and production.
+- **Automated testing and deployment** using GitHub Actions CI on every push.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) v18 or later
+- [MongoDB](https://www.mongodb.com/) (local instance or MongoDB Atlas)
+- npm
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/anuragino/Nutrify.git
+cd Nutrify
+```
+
+### 2. Set up the backend
+
+```bash
+cd Backend
+npm install
+```
+
+Create a `.env` file in the `Backend` directory:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
+
+Start the server:
+
+```bash
+node index.js
+```
+
+### 3. Set up the frontend
+
+Open a new terminal:
+
+```bash
+cd Frontend
+npm install
+npm run dev
+```
+
+The app will be available at the local URL printed in your terminal.
+
+---
+
+## 🐳 Run with Docker
+
+Build and run the backend container:
+
+```bash
+cd Backend
+docker build -t nutrify-backend .
+docker run -p 5000:5000 --env-file .env nutrify-backend
+```
+
+---
+
+## 🔄 CI/CD
+
+This project uses **GitHub Actions** to automate the workflow. On each push, the pipeline installs dependencies, runs the tests, and handles deployment, so every change is validated before it goes live.
+
+Workflow files live in [`.github/workflows`](.github/workflows).
+
+---
+
+## 📁 Project Structure
+
+```
+Nutrify/
+├── Frontend/          # React client
+├── Backend/           # Express.js REST API
+└── .github/
+    └── workflows/     # GitHub Actions CI/CD
+```
+
+---
+
+## 👨‍💻 Author
+
+**Anurag Kumar**
+[GitHub](https://github.com/anuragino) · [LeetCode](https://leetcode.com/) · [LinkedIn](https://linkedin.com/)
+
+If you found this project useful, consider giving it a ⭐
