@@ -15,6 +15,7 @@ const trackModel = require("./Models/trackingModel")
 const waterModel = require("./Models/waterModel")
 const verifyToken = require('./verifyToken')
 const { isValidDateOnly, isValidAmountMl } = require("./utils/waterValidation")
+const { getFoodLogDate, getFoodLogDateVariants, parseFoodLogDateRange } = require("./utils/foodDate")
 const { sendAuthSession } = require("./utils/authSession")
 const { generateEmailOtp, hashEmailOtp, verifyEmailOtp } = require("./utils/emailOtp")
 const { sendEmailOtp } = require("./utils/email")
@@ -462,9 +463,14 @@ app.get("/foods/:name",verifyToken,async (req,res)=>{
 
 // endpoint to track a food
 app.post("/track",verifyToken,async (req,res)=>{
-    let trackData = req.body;
+    const trackData = req.body || {};
+    const eatenDate = trackData.eatenDate ?? getFoodLogDate();
+    if (!isValidDateOnly(eatenDate)) {
+        return res.status(400).send({message:"Food log date must be a valid YYYY-MM-DD date"});
+    }
+
     try{
-        let data = await trackModel.create(trackData);
+        let data = await trackModel.create({...trackData,eatenDate});
         console.log(data)
         res.status(201).send({message:"Food Added"});
     }
@@ -477,12 +483,28 @@ app.post("/track",verifyToken,async (req,res)=>{
 
 // endpoint to fetch all food eaten by a person
 app.get("/track/:userId/:date",verifyToken,async (req,res)=>{
-    let user = req.params.userId;
-    let date = new Date(req.params.date);
-    // Convert the requested date to the legacy format stored in tracking documents.
-    let strDate = date.getDate() +'/'+ (date.getMonth()+1) +'/'+ date.getFullYear();
+    const { userId:user, date } = req.params;
+    if (!isValidDateOnly(date)) {
+        return res.status(400).send({message:"Date must be a valid YYYY-MM-DD date"});
+    }
+
+    const hasDateRange = req.query.startAt !== undefined || req.query.endAt !== undefined;
+    const dateRange = parseFoodLogDateRange(req.query.startAt, req.query.endAt);
+    if (hasDateRange && !dateRange) {
+        return res.status(400).send({message:"Food history range must be a valid local-day range"});
+    }
+
     try{
-        let foods = await trackModel.find({userId:user,eatenDate:strDate})
+        const dateFilters = dateRange
+            ? [
+                {eatenDate:date},
+                {createdAt:{$gte:dateRange.start,$lt:dateRange.end}}
+            ]
+            : [{eatenDate:{$in:getFoodLogDateVariants(date)}}];
+        let foods = await trackModel.find({
+            userId:user,
+            $or:dateFilters
+        })
                                     .populate('userId').populate('foodId')
         res.send(foods);
     }
