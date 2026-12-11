@@ -14,6 +14,7 @@ import Home from './component/home'
 import Read from './component/read'
 import { Profile } from './component/profile'
 import Water from './component/water'
+import Plan from './component/plan'
 
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
             <Route path='/read' element={<Private Compontent={Read}/>}/>
             <Route path='/profile' element={<Private Compontent={Profile}/>}/>
             <Route path='/water' element={<Private Compontent={Water}/>}/>
+            <Route path='/plan' element={<Private Compontent={Plan}/>}/>
 
             <Route path='*' element={<NotFound/>}/>
           </Routes>

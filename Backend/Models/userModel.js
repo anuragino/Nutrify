@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const { AVATAR_IDS } = require("../utils/profilePicture")
 
 // Schema
 const userSchema = mongoose.Schema({
@@ -32,6 +33,26 @@ const userSchema = mongoose.Schema({
         type:Boolean,
         default:false
     },
+    profileImageUrl:{
+        type:String,
+        trim:true,
+        default:null
+    },
+    profileImagePublicId:{
+        type:String,
+        trim:true,
+        default:null
+    },
+    profilePictureSource:{
+        type:String,
+        enum:["google","upload","avatar"],
+        default:null
+    },
+    avatarId:{
+        type:String,
+        enum:[...AVATAR_IDS],
+        default:"leaf"
+    },
     age:{
         type:Number,
         min:[15,'Age must be greater than 15']
@@ -44,7 +65,11 @@ const userSchema = mongoose.Schema({
             validator:Number.isSafeInteger,
             message:"Water goal must be a positive whole number of milliliters"
         }
-    }
+    },
+    following:[{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"users"
+    }]
 },{timestamps:true})
 
 // Model 

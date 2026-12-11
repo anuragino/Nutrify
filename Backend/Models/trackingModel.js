@@ -6,12 +6,12 @@ const trackSchema = mongoose.Schema({
     userId:{
         type : mongoose.Schema.Types.ObjectId,
         ref : 'users',
-        require:true
+        required:true
     },
     foodId:{
         type : mongoose.Schema.Types.ObjectId,
         ref : 'foods',
-        require:true
+        required:false
     },
     details:{
         calories:Number,
@@ -19,7 +19,38 @@ const trackSchema = mongoose.Schema({
         carbohydrates:Number,
         fat:Number,
         fiber:Number,
-       
+        sugars:Number,
+        sodium:Number,
+        potassium:Number,
+        calcium:Number,
+        iron:Number,
+        vitaminC:Number,
+        vitaminD:Number
+    },
+    foodName:{
+        type:String,
+        trim:true,
+        maxlength:200
+    },
+    foodSource:{
+        type:String,
+        enum:["local","usda"],
+        default:"local",
+        required:true
+    },
+    externalFoodId:{
+        type:String,
+        trim:true
+    },
+    portionAmount:{
+        type:Number,
+        min:0.01,
+        max:10000
+    },
+    portionLabel:{
+        type:String,
+        trim:true,
+        maxlength:100
     },
     eatenDate:{
         type:String,
@@ -28,7 +59,8 @@ const trackSchema = mongoose.Schema({
     quantity:{
         type:Number,
         min:1,
-        require:true
+        max:50000,
+        required:true
     }
 },{timestamps:true});
 

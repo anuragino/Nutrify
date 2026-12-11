@@ -120,8 +120,9 @@ export default function Login(){
     }
 
     return(
-        <section className="container full">
-            <h1>Login to Fitness</h1>
+        <section className="container full auth-page">
+            <h1>Welcome back</h1>
+            <p className="auth-page-intro">Sign in to pick up where your healthy habits left off.</p>
             <img src="/login.png" alt="login" className="log-img" />
             <div className="form auth-form">
                 <form className="auth-form-fields" onSubmit={otpMode ? (otpSent ? verifyEmailOtp : requestEmailOtp) : handleSubmit}>
@@ -130,6 +131,7 @@ export default function Login(){
                         required
                         name="email"
                         className="inp"
+                        aria-label="Email address"
                         onChange={handleInput}
                         placeholder="Enter Email"
                         value={userCred.email}
@@ -142,6 +144,7 @@ export default function Login(){
                                 name="password"
                                 className="inp"
                                 type={passwordVisible ? 'text' : 'password'}
+                                aria-label="Password"
                                 onChange={handleInput}
                                 maxLength={16}
                                 placeholder="Enter password"

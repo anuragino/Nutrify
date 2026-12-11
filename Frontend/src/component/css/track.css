@@ -1,136 +1,364 @@
-/* track food */
-  .addFoot{
-    display: none;
-  }
-  .back-arrow{
-    height: 30px;
+.track-container {
+    position: relative;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 20px;
+}
+
+.back-arrow {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 40px;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #64746a;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.back-arrow:hover {
+    background: #eaf3ea;
+    color: var(--main-dark);
+}
+
+.bak-arr {
+    color: var(--main-color);
+}
+
+.track-heading {
+    display: grid;
+    gap: 5px;
+}
+
+.track-eyebrow {
+    margin: 0;
+    color: #6b8d72;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.track-heading h1 {
+    margin: 0;
+    color: #243b2a;
+    font-size: clamp(2rem, 7vw, 2.7rem);
+    line-height: 1.08;
+}
+
+.track-heading > p:last-child {
+    margin: 0;
+    color: var(--muted-color);
+}
+
+.search {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: #6f8e74;
+    pointer-events: none;
+}
+
+.search-inp {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px 12px 46px;
+    border: 1px solid #d5e0d6;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(37, 77, 44, 0.04);
+    color: var(--text-color);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.search-inp:focus {
+    border-color: #64a571;
+    box-shadow: 0 0 0 4px rgba(49, 130, 71, 0.12);
+}
+
+.search-inp::placeholder {
+    color: #9aa59b;
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    max-height: min(52vh, 360px);
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid #e1e9e2;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 16px 34px rgba(27, 55, 32, 0.14);
+}
+
+.search-item {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #34493a;
+    cursor: pointer;
+    text-align: left;
+}
+
+.search-item + .search-item {
+    border-top: 1px solid #edf1ed;
+}
+
+.search-item:hover,
+.search-item:focus-visible {
+    background: #f1f8f1;
+}
+
+.search-item-name {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    font-weight: 650;
+}
+
+.search-item-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-item-name small {
+    color: #78867b;
+    font-size: 0.72rem;
+    font-weight: 550;
+}
+
+.search-item span:last-child:not(:first-child) {
+    flex: 0 0 auto;
+    color: #7b897d;
+    font-size: 0.78rem;
+}
+
+.search-status {
+    margin: 0;
+    padding: 14px;
+    color: #718076;
+    font-size: 0.9rem;
+}
+
+.food-data-note,
+.search-warning {
+    width: min(100%, 760px);
+    margin: -10px 0 0;
+    color: #718076;
+    font-size: 0.8rem;
+}
+
+.search-warning {
+    color: #9a5c14;
+}
+
+.food-photo-search {
+    display: grid;
+    width: min(100%, 760px);
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #dfece0;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #f3faf1, #fff 80%);
+}
+
+.food-photo-copy {
     display: flex;
     align-items: center;
-    column-gap: 20%;
-    width: 100%;
-  }
-  .back-arrow>p{
-    font-size: 1.4rem;
-    font-weight: 450;
-  }
-  .bak-arr{
-    height: 1.8rem;
-    cursor: pointer;
-  }
-  .search {
-    width: 100%;
-    padding: 10px 0px;
+    gap: 11px;
+}
+
+.food-photo-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: #e6f3e4;
+    color: #42814c;
+}
+
+.food-photo-copy h2 {
+    margin: 0;
+    color: #34493a;
+    font-size: 0.98rem;
+}
+
+.food-photo-copy p,
+.food-photo-privacy,
+.food-photo-notice {
+    margin: 3px 0 0;
+    color: #758279;
+    font-size: 0.79rem;
+    line-height: 1.5;
+}
+
+.food-photo-button {
     position: relative;
-  }
-  
-  .search-icon {
-    position: absolute;
-    bottom: 21px;
-    left: 10px;
-    height: 1.3rem;
-
-  }
-  .track-container{
-    height: 100vh;
-    align-items: flex-start;
-    justify-content: initial;
-    flex-direction: column;
-    padding: 10px 20px 30px 20px;
-    width: 100%;
-    overflow-x: hidden;
-  }
-  
-  .search-inp
-  {
-    width: 100%;
-    height: 45px;
-    padding: 5px;
-    text-indent: 30px;
-    outline: none;
-    border-radius: 10px;
-    border: 1px solid gray;
-    font-size: 18px;
-    transition: box-shadow 0.3s;
-  }
-  
-  .search-inp:focus {
-    box-shadow: 0 0 10px 0 #308641; 
-  }
-  
-  
-  
-  .search-results
-  {
-    width: 100%;
-    padding: 10px 5px;
-    position:absolute;
-    max-height: 60vh;
-    overflow: hidden;
-  }
-  
-  .search-results .food-item {
-    width: 100%;
-    padding: 20px;
-    color: var(--normal-color);
-    font-weight: 600;
-    background-color: var(--back-faded);
-    border-radius: 0%;
-    cursor: pointer;
-  }
-
-  .notF{
     display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+    padding: 10px 14px;
+    border: 1px solid #3c8649;
+    border-radius: 11px;
+    background: #428e4f;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.food-photo-button input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.food-photo-button:focus-within {
+    outline: 3px solid rgba(49, 130, 71, 0.25);
+    outline-offset: 2px;
+}
+
+.food-photo-button.is-disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.food-photo-privacy {
+    margin: 0;
+    font-size: 0.73rem;
+}
+
+.food-photo-notice {
+    margin: 0;
+}
+
+.photo-match-list {
+    display: grid;
+    gap: 7px;
+}
+
+.photo-match {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid #e4ece4;
+    border-radius: 11px;
+    background: #fff;
+    color: #34493a;
+    cursor: pointer;
+    text-align: left;
+}
+
+.photo-match:hover,
+.photo-match:focus-visible {
+    border-color: #b9d1bb;
+    background: #f7fbf6;
+}
+
+.photo-match > span:first-child {
+    display: grid;
+    gap: 3px;
+}
+
+.photo-match strong {
+    font-size: 0.88rem;
+}
+
+.photo-match small {
+    color: #78867b;
+    font-size: 0.74rem;
+}
+
+.photo-match > span:last-child {
+    color: #397c46;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.notF {
+    display: flex;
+    min-height: 300px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 70vh;
-    width: 100%;
-  }
-
-  .notF img{
-    width: 100%;
-  }
-
-  .search-item{
-    border-bottom:  2px solid var(--normal-color);
-  }
-
-  /* .no-res{
-    height: 90vh;
-    overflow: hidden;
-  } */
-
-
-@media only screen and (min-width: 500px) {
-  .addFoot{
-    display: flex ;
-  }
-  .back-arrow{
-    display: none;
-  }
-  .notF{
-    width: 100%;
-  }
-  .notF img{
-    width: 30%;
-  }
-  .track-container{
-    
-    padding: 30px 120px;
-  }
-
-  .search-icon {
-    position: absolute;
-    bottom: 21px;
-    left: 20px;
-    height: 1.3rem;
-  }
-  .search-inp
-  {
-    padding: 10px;
-    text-indent: 40px;
-  }
-
-
+    gap: 10px;
+    padding: 26px 18px;
+    border: 1px dashed #d5e2d6;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.65);
+    text-align: center;
 }
 
+.notF img {
+    width: min(55%, 190px);
+    max-height: 160px;
+    object-fit: contain;
+}
+
+.notF h2 {
+    margin: 0;
+    color: #354c3b;
+    font-size: 1.2rem;
+}
+
+.notF p {
+    max-width: 360px;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+@media (min-width: 700px) {
+    .track-container {
+        max-width: 1120px;
+        margin-right: auto;
+        margin-left: auto;
+        gap: 22px;
+        padding-top: 38px;
+    }
+
+    .back-arrow {
+        display: none;
+    }
+
+    .search {
+        max-width: 760px;
+    }
+
+    .notF {
+        min-height: 360px;
+    }
+}

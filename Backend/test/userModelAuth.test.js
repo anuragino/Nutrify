@@ -11,6 +11,7 @@ test("allows Google accounts without a password and normalizes their email", asy
 
     await user.validate();
     assert.equal(user.email,"google.user@example.test");
+    assert.equal(user.avatarId,"leaf");
 });
 
 test("allows email-code accounts without a password", async () => {

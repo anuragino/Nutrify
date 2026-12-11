@@ -6,6 +6,11 @@ export function formatLocalDate(date) {
     return `${year}-${month}-${day}`;
 }
 
+export function formatDateDisplay(value) {
+    const [year, month, day] = value.split("-");
+    return `${day} ${month} ${year}`;
+}
+
 export function getLocalDateRange(date) {
     const [year, month, day] = date.split("-").map(Number);
     const start = new Date(year, month - 1, day);

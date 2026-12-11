@@ -134,8 +134,9 @@ export default function Register(){
     }
 
     return(
-        <section className="container full">
-            <h1>Join Us For Fitness</h1>
+        <section className="container full auth-page">
+            <h1>Create your account</h1>
+            <p className="auth-page-intro">Build simple habits and make every meal count.</p>
             <img src="/signup.png" alt="signup" className="log-img" />
             <div className="form auth-form">
                 <form
@@ -148,6 +149,7 @@ export default function Register(){
                         required
                         name="name"
                         className="inp"
+                        aria-label="Full name"
                         placeholder="Enter Name"
                         value={userDetails.name}
                         autoComplete="name"
@@ -158,6 +160,7 @@ export default function Register(){
                         required
                         name="email"
                         className="inp"
+                        aria-label="Email address"
                         placeholder="Enter Email"
                         value={userDetails.email}
                         autoComplete="email"
@@ -169,6 +172,7 @@ export default function Register(){
                                 name="password"
                                 className="inp"
                                 type={passwordVisible ? 'text' : 'password'}
+                                aria-label="Password"
                                 value={userDetails.password}
                                 onChange={handleInput}
                                 maxLength={16}
@@ -194,6 +198,7 @@ export default function Register(){
                         onChange={handleInput}
                         name="age"
                         className="inp"
+                        aria-label="Age (optional)"
                         placeholder="Enter Age (optional)"
                         value={userDetails.age}
                     />

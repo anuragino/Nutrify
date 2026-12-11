@@ -1,105 +1,124 @@
-/* Header */
-.nav{
+.nav {
+    position: fixed;
+    z-index: 50;
+    right: 0;
     bottom: 0;
-    position: absolute;
     left: 0;
-    background-color: #FDFDFD;
-    padding: 7px;
-    width: 100%;
-    border-top: 0.1px solid rgba(0, 0, 0, 0.1); /* Changed border color */
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.05); /* Changed box-shadow color */
-  }
-
-  .logo-pic{
-    display: none;
-  }
-
-  .a{
-    display: flow-root;
-  }
-  
-  
-  .nav-ul{
-    list-style-type: none;
     display: flex;
-    justify-content: space-around;
-  }
-  
-  .nav-link {
-      display: flex;
-      flex-direction: column;
-      text-decoration: none;
-      row-gap: .25rem;
-      cursor: pointer;
-  }
+    min-height: 72px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(37, 77, 44, 0.1);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 -8px 26px rgba(37, 77, 44, 0.08);
+    backdrop-filter: blur(14px);
+}
 
-  .nav-color{
-    color: #308641;
-  }
-
-  .nav-icon{
-    height: 23px;
-    width: 26px;
-    padding: 10px;
-  }
-
-  .nav-text{
+.logo-link {
     display: none;
-  }
+}
 
-  /* NavLink active class to fill color to current page */
-  .active{
-      background-color: #308641;
-      color: rgb(252, 250, 247) ;
-      border-radius: 50%;
-  }
+.nav-ul {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 
+.nav-link {
+    min-width: 0;
+}
 
-  @media only screen and (min-width: 500px) {
-    .nav{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 20px 80px;
-      background-color: #E8E8E8;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 5rem;
+.nav-color {
+    display: flex;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 2px;
+    border-radius: 14px;
+    color: #78857a;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.nav-color:hover {
+    background: #f3f8f3;
+    color: var(--main-dark);
+}
+
+.nav-color.active {
+    background: #eaf5e9;
+    color: var(--main-dark);
+}
+
+.nav-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.nav-text {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 0.62rem;
+    font-weight: 650;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+    .nav {
+        top: 0;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        min-height: 72px;
+        justify-content: space-between;
+        padding: 9px clamp(24px, 6vw, 88px);
+        border-top: 0;
+        border-bottom: 1px solid rgba(37, 77, 44, 0.08);
+        box-shadow: 0 5px 22px rgba(37, 77, 44, 0.055);
     }
-    .logo-pic{
-      padding-left: 50px ;
-      height: 2.5rem;
-      display: block;
+
+    .logo-link {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
     }
 
-    .nav-ul{
-      width: 35%;
+    .logo-pic {
+        display: block;
+        width: auto;
+        height: 38px;
+        object-fit: contain;
     }
 
-    .nav-icon{
-      display: none;
+    .nav-ul {
+        width: auto;
+        grid-template-columns: repeat(7, auto);
+        gap: 4px;
     }
 
-    .nav-text{
-      display: block;
-      font-size: 1.2rem;
-      color: black;
-      font-family: "Roboto", sans-serif;
-      font-weight:500 ;
-      padding: 10px 15px;
+    .nav-color {
+        min-height: 42px;
+        flex-direction: row;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 12px;
     }
 
-    .nav-text:hover{
-      color: #308641;
+    .nav-icon {
+        width: 16px;
+        height: 16px;
     }
 
-    .active{
-      background-color: #3cc557cd;
-      font: white;
-      border-radius: 20%;
+    .nav-text {
+        font-size: 0.82rem;
     }
-
-    
- }
+}

@@ -1,0 +1,494 @@
+.plan-container {
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 20px;
+    padding-bottom: 110px;
+    background:
+        radial-gradient(ellipse at 92% 0, rgba(210, 239, 211, 0.38), transparent 34rem),
+        var(--back-color);
+}
+
+.plan-hero,
+.active-plan,
+.plan-create-card,
+.plan-history,
+.plan-disclaimer {
+    width: min(100%, 980px);
+    margin: 0 auto;
+}
+
+.plan-hero {
+    display: grid;
+    gap: 7px;
+    padding: 22px;
+    border: 1px solid #dfece0;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #eaf6e8, #fff 80%);
+}
+
+.plan-eyebrow {
+    margin: 0;
+    color: #63846a;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+}
+
+.plan-hero h1 {
+    max-width: 700px;
+    margin: 0;
+    color: #263d2d;
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    line-height: 1.12;
+}
+
+.plan-hero > p:last-child {
+    max-width: 620px;
+    margin: 0;
+    color: #6f7e72;
+    line-height: 1.55;
+}
+
+.active-plan,
+.plan-create-card,
+.plan-history {
+    display: grid;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid #e1e9e2;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(37, 77, 44, 0.055);
+}
+
+.active-plan-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.active-plan-top h2,
+.plan-create-heading h2,
+.plan-history h2 {
+    margin: 5px 0;
+    color: #2e4433;
+    font-size: clamp(1.2rem, 4vw, 1.55rem);
+}
+
+.active-plan-top > div > p:last-child,
+.plan-create-heading p:last-child {
+    margin: 0;
+    color: #758279;
+    font-size: 0.84rem;
+}
+
+.plan-days-left {
+    display: grid;
+    flex: 0 0 auto;
+    min-width: 68px;
+    justify-items: center;
+    padding: 9px;
+    border-radius: 13px;
+    background: #edf7ec;
+    color: #397c46;
+}
+
+.plan-days-left strong {
+    font-size: 1.4rem;
+    line-height: 1.1;
+}
+
+.plan-days-left small {
+    font-size: 0.68rem;
+}
+
+.plan-weight-progress {
+    display: grid;
+    gap: 9px;
+    padding: 15px;
+    border-radius: 15px;
+    background: #f7faf6;
+}
+
+.plan-weight-labels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: #758279;
+    font-size: 0.75rem;
+}
+
+.plan-weight-labels span {
+    display: grid;
+    gap: 3px;
+}
+
+.plan-weight-labels strong {
+    color: #34493a;
+    font-size: 0.88rem;
+}
+
+.plan-progress-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e4ece4;
+}
+
+.plan-progress-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #5ca668, #328047);
+    transition: width 250ms ease;
+}
+
+.plan-weight-progress > p {
+    margin: 0;
+    color: #849087;
+    font-size: 0.75rem;
+}
+
+.plan-target-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.plan-target-grid article {
+    display: grid;
+    gap: 4px;
+    padding: 13px;
+    border: 1px solid #e8eee8;
+    border-radius: 13px;
+    background: #fcfdfc;
+}
+
+.plan-target-grid span,
+.plan-target-grid small {
+    color: #78867b;
+    font-size: 0.75rem;
+}
+
+.plan-target-grid strong {
+    color: #307b41;
+    font-size: 1.1rem;
+}
+
+.plan-checkin {
+    display: grid;
+    gap: 9px;
+    padding: 15px;
+    border: 1px solid #e1e9e2;
+    border-radius: 15px;
+}
+
+.plan-checkin h3 {
+    margin: 4px 0;
+    color: #34493a;
+    font-size: 1rem;
+}
+
+.plan-checkin p:last-child {
+    margin: 0;
+    color: #758279;
+    font-size: 0.78rem;
+}
+
+.plan-checkin > label {
+    color: #506356;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.plan-checkin-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+}
+
+.plan-checkin-controls input,
+.plan-input-wrap,
+.plan-form select {
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid #dbe5dc;
+    border-radius: 10px;
+    background: #fcfdfc;
+}
+
+.plan-checkin-controls input {
+    width: 100%;
+    padding: 10px 12px;
+    color: #34493a;
+    font: inherit;
+}
+
+.plan-checkin-controls .btn {
+    width: auto;
+}
+
+.plan-edit-details {
+    border-top: 1px solid #edf1ed;
+    padding-top: 13px;
+}
+
+.plan-edit-details > summary {
+    width: fit-content;
+    color: #4b7453;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.target-edit-form {
+    display: grid;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.target-edit-form > p {
+    margin: 0;
+    color: #78867b;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.target-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.target-edit-grid label {
+    display: grid;
+    gap: 5px;
+    color: #506356;
+    font-size: 0.76rem;
+    font-weight: 650;
+}
+
+.target-edit-grid input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 1px solid #dbe5dc;
+    border-radius: 10px;
+    background: #fcfdfc;
+    color: #34493a;
+    font: inherit;
+}
+
+.target-edit-form > .btn {
+    width: fit-content;
+}
+
+.plan-create-card {
+    gap: 18px;
+}
+
+.plan-create-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.plan-create-heading > span {
+    display: grid;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: #edf7ec;
+    color: #41834c;
+}
+
+.plan-form {
+    display: grid;
+    gap: 16px;
+}
+
+.plan-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.plan-form-grid > label {
+    display: grid;
+    gap: 6px;
+    color: #506356;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.plan-input-wrap {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.plan-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #34493a;
+    font: inherit;
+}
+
+.plan-input-wrap small {
+    color: #89948b;
+    font-size: 0.75rem;
+}
+
+.plan-form select {
+    width: 100%;
+    padding: 10px;
+    color: #34493a;
+    font: inherit;
+}
+
+.plan-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.plan-form-footer > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #78867b;
+    font-size: 0.78rem;
+}
+
+.plan-form-footer .btn {
+    width: auto;
+}
+
+.plan-error,
+.plan-message,
+.plan-status,
+.plan-disclaimer,
+.plan-history {
+    width: min(100%, 980px);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.plan-error,
+.plan-message {
+    padding: 11px 13px;
+    border-radius: 11px;
+    font-size: 0.85rem;
+}
+
+.plan-error {
+    background: #fff0ef;
+    color: #a43e35;
+}
+
+.plan-message {
+    background: #edf7ec;
+    color: #347b43;
+}
+
+.plan-status {
+    padding: 18px 4px;
+    color: #718076;
+}
+
+.plan-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid #f0e2bd;
+    border-radius: 13px;
+    background: #fffaf0;
+    color: #8a6c35;
+}
+
+.plan-disclaimer > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+}
+
+.plan-disclaimer p {
+    margin: 0;
+    font-size: 0.77rem;
+    line-height: 1.55;
+}
+
+.plan-history {
+    gap: 12px;
+}
+
+.plan-history h2 {
+    margin-bottom: 0;
+}
+
+.plan-history-list {
+    display: grid;
+    gap: 7px;
+}
+
+.plan-history-list article {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: #f7faf6;
+    color: #657369;
+    font-size: 0.8rem;
+}
+
+.plan-history-list article span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.plan-history-list strong {
+    color: #34493a;
+}
+
+@media (min-width: 620px) {
+    .plan-container {
+        gap: 22px;
+        padding-top: 38px;
+        padding-bottom: 90px;
+    }
+
+    .plan-hero {
+        padding: 34px 40px;
+    }
+
+    .active-plan,
+    .plan-create-card,
+    .plan-history {
+        padding: 24px;
+    }
+
+    .plan-target-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .plan-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+}
