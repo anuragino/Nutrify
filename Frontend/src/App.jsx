@@ -18,6 +18,7 @@ import Water from './component/water'
 
 function App() {
 
+  // Restore the session so a page refresh does not sign the user out.
   const [loggedUser,setLoggedUser] = useState(JSON.parse(localStorage.getItem("nutrify-user")));
 
 

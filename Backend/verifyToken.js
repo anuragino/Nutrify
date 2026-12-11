@@ -1,7 +1,7 @@
-const dotEnv = require("dotenv");
-dotEnv.config({path:"./config.env"});
+require("./utils/loadEnv");
 const { verifyAuthToken } = require("./utils/jwt");
 
+// Validate bearer credentials and attach trusted token claims for protected routes.
 function verifyToken(req,res,next){
     const secretKey = process.env.secretKey;
     if (typeof secretKey !== "string" || secretKey.length === 0) {

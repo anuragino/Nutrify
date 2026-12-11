@@ -36,6 +36,7 @@ export default function Home() {
     })
     const [loadError, setLoadError] = useState("")
 
+    // Fetch the selected day's entries and aggregate the dashboard's calorie/protein summary.
     useEffect(()=>{
         setLoadError("");
         fetch(`${API_BASE_URL}/track/${loggedData.loggedUser.userid}/${date}`, {

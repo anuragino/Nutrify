@@ -1,5 +1,6 @@
 const MILLILITERS_PER_LITER = 1000;
 
+// Anchor at local noon so shifting dates does not cross a timezone or DST boundary.
 export function shiftDate(value, days) {
     const shifted = new Date(`${value}T12:00:00`);
     shifted.setDate(shifted.getDate() + days);
@@ -17,6 +18,7 @@ export function getProgressPercent(totalMl, goalMl) {
     return Math.min((totalMl / goalMl) * 100, 100);
 }
 
+// Convert supported units to the integer milliliters stored by the API.
 export function toMilliliters(value, unit) {
     const text = String(value);
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || (unit !== "ml" && unit !== "L")) {

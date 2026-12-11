@@ -8,6 +8,7 @@ export default function Private(props){
     const hasToken = typeof loggedData.loggedUser?.token === "string"
         && loggedData.loggedUser.token.length > 0;
 
+    // Route unauthenticated visitors to the login page before rendering private content.
     return(
 
         hasToken?
