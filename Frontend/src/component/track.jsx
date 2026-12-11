@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import TypingText from "./Animation/typingText";
 import{ FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagnifyingGlass,faArrowLeft,faArrowLeftLong} from "@fortawesome/free-solid-svg-icons";
+import API_BASE_URL from "../api";
 
 
 export default function Track(){
@@ -21,13 +22,8 @@ export default function Track(){
     const navigate = useNavigate();
 
 
-    // onClick of home icon food should be gone 
-    const [reset,setReset] = useState(true);   //var for track og
-    function resetVisible(){
-        setReset(false);
-    };
-
     const [searchValue, setSearchValue] = useState('');
+    const [searchError, setSearchError] = useState("");
     function setName(item){
         setSearchValue(item.name); // Set the search input value to item.name
     };
@@ -35,21 +31,25 @@ export default function Track(){
     function searchFood(event){
         // If you type something in the search box
         setSearchValue(event.target.value);
+        setSearchError("");
 
         // fetch data from db only if there's a value
         if(event.target.value.length!==0){
             // fetch data from db
-            fetch(`https://nutrify-api.vercel.app/foods/${event.target.value}`,{
+            fetch(`${API_BASE_URL}/foods/${event.target.value}`,{
                 method:"GET",
                 headers:{
                     "Authorization" : `Bearer ${loggedData.loggedUser.token}`
                 }
             })
-
-            .then((response)=>response.json())
-
+            .then(async (response)=>{
+                const data = await response.json();
+                if (!response.ok && response.status !== 404) {
+                    throw new Error(data.message || "Could not search for food.");
+                }
+                return data;
+            })
             .then((data)=>{
-                console.log(data);
                 // if foodItem do exist i.e. array exist (No message will came)
                 if(data.message===undefined){
                     setFoodItems(data);
@@ -57,14 +57,20 @@ export default function Track(){
                 // if foodItem is not present and message appear(food not found)
                 else{
                     setFoodItems([]);
+                    setSearchError("No matching food found.");
                 }
             })
+            .catch((error)=>{
+                setFoodItems([]);
+                setSearchError(error instanceof Error ? error.message : "Could not search for food.");
+            });
 
         }
         // when we clear the search name should gone.
         else{
             setFoodItems([]);
             setSearchValue('');
+            setSearchError("");
         }
     }
 
@@ -105,7 +111,6 @@ export default function Track(){
                                         <p className="food-item" onClick={()=>{
                                             setFood(item);
                                             setVisible(false);
-                                            setReset(true);
                                             setName(item);
                                         }} > {item.name} </p>
                                     </div>   
@@ -128,6 +133,7 @@ export default function Track(){
                 }
 
               </div>
+              {searchError && <p className="error" role="status">{searchError}</p>}
 
               {/* Animated text hovering
               {
@@ -141,7 +147,7 @@ export default function Track(){
               {/* Fodd items */}
 
               {
-                    reset&&food!==null?
+                    food!==null?
                     <Food food = {food}/>
                     :
                     (
@@ -157,7 +163,7 @@ export default function Track(){
 
               {/* importing Header Componet */}
               <div className="addFoot">
-              <Header reset={resetVisible}/>
+              <Header/>
               </div>
               
               

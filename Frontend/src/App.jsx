@@ -13,6 +13,7 @@ import Diet from './component/deit'
 import Home from './component/home'
 import Read from './component/read'
 import { Profile } from './component/profile'
+import Water from './component/water'
 
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
             <Route path='/diet' element={<Private Compontent={Diet}/>}/>
             <Route path='/read' element={<Private Compontent={Read}/>}/>
             <Route path='/profile' element={<Private Compontent={Profile}/>}/>
+            <Route path='/water' element={<Private Compontent={Water}/>}/>
 
             <Route path='*' element={<NotFound/>}/>
           </Routes>

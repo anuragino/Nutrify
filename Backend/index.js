@@ -9,7 +9,9 @@ const cors = require('cors')
 const userModel = require('./Models/userModel')
 const foodModel = require("./Models/foodModel")
 const trackModel = require("./Models/trackingModel")
+const waterModel = require("./Models/waterModel")
 const verifyToken = require('./verifyToken')
+const { isValidDateOnly, isValidAmountMl } = require("./utils/waterValidation")
 
 
 // To hide private Keys and urls
@@ -195,6 +197,111 @@ app.get("/track/:userId/:date",verifyToken,async (req,res)=>{
         res.status(500).send({message:"Error while tracking user data"})
     }
 })
+
+function getAuthenticatedEmail(req,res) {
+    const email = req.auth?.email;
+    if (typeof email !== "string" || email.length === 0) {
+        res.status(403).send({message:"Invalid Token"});
+        return null;
+    }
+
+    return email;
+}
+
+app.get("/water/goal",verifyToken,async (req,res)=>{
+    const email = getAuthenticatedEmail(req,res);
+    if (!email) return;
+
+    try {
+        const user = await userModel.findOne({email}).select("waterGoalMl");
+        if (!user) {
+            return res.status(404).send({message:"User not found"});
+        }
+
+        res.send({waterGoalMl:user.waterGoalMl ?? 2000});
+    } catch (err) {
+        console.error(err);
+        res.status(500).send({message:"Error while fetching water goal"});
+    }
+});
+
+app.put("/water/goal",verifyToken,async (req,res)=>{
+    const { goalMl } = req.body || {};
+    if (!isValidAmountMl(goalMl)) {
+        return res.status(400).send({message:"Water goal must be a positive whole number of milliliters"});
+    }
+    const email = getAuthenticatedEmail(req,res);
+    if (!email) return;
+
+    try {
+        const user = await userModel.findOneAndUpdate(
+            {email},
+            {$set:{waterGoalMl:goalMl}},
+            {new:true,runValidators:true}
+        ).select("waterGoalMl");
+        if (!user) {
+            return res.status(404).send({message:"User not found"});
+        }
+
+        res.send({waterGoalMl:user.waterGoalMl});
+    } catch (err) {
+        console.error(err);
+        res.status(500).send({message:"Error while saving water goal"});
+    }
+});
+
+// Water entries are always scoped to the account in the signed token, not a client-supplied user id.
+app.get("/water/:date",verifyToken,async (req,res)=>{
+    const { date } = req.params;
+    if (!isValidDateOnly(date)) {
+        return res.status(400).send({message:"Date must be a valid YYYY-MM-DD date"});
+    }
+    const email = getAuthenticatedEmail(req,res);
+    if (!email) return;
+
+    try {
+        const user = await userModel.findOne({email}).select("_id");
+        if (!user) {
+            return res.status(404).send({message:"User not found"});
+        }
+
+        const entries = await waterModel.find({userId:user._id,logDate:date})
+                                        .sort({createdAt:-1});
+        res.send(entries);
+    } catch (err) {
+        console.error(err);
+        res.status(500).send({message:"Error while fetching water entries"});
+    }
+});
+
+app.post("/water",verifyToken,async (req,res)=>{
+    const { amountMl, date } = req.body || {};
+    if (!isValidAmountMl(amountMl)) {
+        return res.status(400).send({message:"Amount must be a positive whole number of milliliters"});
+    }
+    if (!isValidDateOnly(date)) {
+        return res.status(400).send({message:"Date must be a valid YYYY-MM-DD date"});
+    }
+    const email = getAuthenticatedEmail(req,res);
+    if (!email) return;
+
+    try {
+        const user = await userModel.findOne({email}).select("_id");
+        if (!user) {
+            return res.status(404).send({message:"User not found"});
+        }
+
+        const entry = await waterModel.create({
+            userId:user._id,
+            amountMl,
+            logDate:date
+        });
+        res.status(201).send(entry);
+    } catch (err) {
+        console.error(err);
+        res.status(500).send({message:"Error while saving water entry"});
+    }
+});
 
 app.listen(8000,()=>{
     console.log("Connection Established")

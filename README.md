@@ -52,6 +52,7 @@ The backend is a RESTful API built with **Node.js, Express.js, and MongoDB**, se
 | 🔐 **Secure Authentication** | Sign up and log in with email; sessions are protected with JWT. |
 | 🍽️ **Meal Logging** | Log meals throughout the day with minimal effort. |
 | 📊 **Nutrition Tracking** | Monitor daily calories, protein, and carbohydrates to keep your diet balanced. |
+| 💧 **Hydration Tracking** | Log daily water intake in milliliters or liters, set a personal goal, and review date-based entries. |
 | 🗂️ **Meal History** | Review past logs to analyse dietary patterns and track progress. |
 | 📰 **Nutrition Articles** | Read a curated set of nutrition articles for tips and insights. |
 | 📱 **Responsive UI** | Clean interface designed for quick, on-the-go tracking. |
