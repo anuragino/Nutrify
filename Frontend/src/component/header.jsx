@@ -1,27 +1,17 @@
-import { useContext } from "react"
-import { authContext } from "../contexts/authContext"
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import{ FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser ,faHouse,faBookOpen,faPlus} from "@fortawesome/free-solid-svg-icons";
+import { faUser ,faHouse,faBookOpen,faPlus,faDroplet } from "@fortawesome/free-solid-svg-icons";
 import "./css/header.css"
 
 
-export default function Header(props){
-    const loggedData = useContext(authContext);
-    const navigate = useNavigate();
-
-    const resetFood = props.reset;
-    function reset(){
-        reset();
-    }
-
+export default function Header(){
     return (
         <div className="nav">
             <img className="logo-pic" src="/Nutrify.png" alt="logo-pic" />
             
             <ul className="nav-ul" >
                     <li className="nav-link">
-                        <NavLink to="/home" onClick={reset} className={"nav-color"}>
+                        <NavLink to="/home" className={"nav-color"}>
                             <FontAwesomeIcon className="nav-icon" icon={faHouse} />
                             <span className="nav-text">Home</span>
                         </NavLink>
@@ -30,11 +20,18 @@ export default function Header(props){
                     </li>
 
                     <li className="nav-link">
-                        <NavLink to="/track" onClick={reset} className={"nav-color"}>
+                        <NavLink to="/track" className={"nav-color"}>
                             <FontAwesomeIcon className="nav-icon" icon={faPlus} />   
                             <span className="nav-text">Add</span>
                         </NavLink>
 
+                    </li>
+
+                    <li className="nav-link">
+                        <NavLink to="/water" className={"nav-color"} aria-label="Water">
+                            <FontAwesomeIcon className="nav-icon" icon={faDroplet} />
+                            <span className="nav-text">Water</span>
+                        </NavLink>
                     </li>
 
                     <li className="nav-link">

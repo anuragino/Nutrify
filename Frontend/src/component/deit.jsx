@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendar,faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import TypingText from "./Animation/typingText";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 
  
 
@@ -18,6 +19,7 @@ export default function Diet(){
 
     // items i.e. foodItem that will display
     const [items, setItems] = useState([])
+    const [loadError, setLoadError] = useState("")
 
     // current Date diet Track
     const [date, setDate] = useState(formatDate(new Date())); // Initialize with formatted today's date
@@ -47,20 +49,26 @@ export default function Diet(){
 
     // it'll be called when the date changes (fetch will be called and setItems will happen)
     useEffect(()=>{
-        fetch(`https://nutrify-api.vercel.app/track/${loggedData.loggedUser.userid}/${date}`, {
+        setLoadError("");
+        fetch(`${API_BASE_URL}/track/${loggedData.loggedUser.userid}/${date}`, {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${loggedData.loggedUser.token}`
             }
         })
-        .then((response)=>response.json())
-        .then((data)=>{
-            console.log(data);
+        .then(async (response)=>{
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load your food entries.");
+            }
+            if (!Array.isArray(data)) {
+                throw new Error("The server returned an invalid food log.");
+            }
             // Adding the foodItem that will display
             setItems(data);
         })
-        .catch((err)=>{
-            console.log(err);
+        .catch((error)=>{
+            setLoadError(error instanceof Error ? error.message : "Could not load your food entries.");
         })
     }, [date])
 
@@ -98,7 +106,6 @@ export default function Diet(){
             return { ...prevState, Total: totalCopy};
         });
 
-        console.log(loggedData);
     }
     
 
@@ -126,6 +133,7 @@ export default function Diet(){
                     </label>
 
                 </div>
+                {loadError && <p className="error" role="alert">{loadError}</p>}
                 
                 {/* <div className="logout" onClick={logout}>
                     <FontAwesomeIcon className="log-icon" icon={faRightFromBracket} />

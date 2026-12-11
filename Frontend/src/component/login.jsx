@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import { authContext } from "../contexts/authContext";
+import API_BASE_URL from "../api";
 
 
 export default function Login(){
@@ -35,47 +36,41 @@ export default function Login(){
 
     const navigate = useNavigate();
 
-    function handleSubmit(event){  
-        event.preventDefault(); 
-        console.log(userCred);
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-        fetch("https://nutrify-api.vercel.app/login",{
-            method:"POST",
-            body:JSON.stringify(userCred),
-            headers:{
-                "Content-Type":"application/json"
+        try {
+            const response = await fetch(`${API_BASE_URL}/login`, {
+                method: "POST",
+                body: JSON.stringify(userCred),
+                headers: { "Content-Type": "application/json" }
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                const errorText = response.status === 404
+                    ? "Username or email does not exist."
+                    : response.status === 403
+                        ? "Incorrect password."
+                        : data.message || "Unable to log in. Please try again.";
+                throw new Error(errorText);
             }
-        })
-        .then((response)=>{
-
-            if(response.status===404)
-            {
-                setMessage({type:"error",text:"Username or Email Doesnt Exist"});
-            }
-            else if(response.status===403) {
-                setMessage({type:"error",text:"Incorrect Password"});
-            }
-
-            setTimeout(()=>{
-                setMessage({type:"invisible-msg",text:"Dummy Msg"})
-            },5000)
-
-            return response.json();  
-        })
-        .then((data)=>{
-            console.log(data);
-            if(data.token!==undefined){
-                localStorage.setItem("nutrify-user",JSON.stringify(data));
-                loggedData.setLoggedUser(data);
-                navigate("/home")
+            if (typeof data.token !== "string" || data.token.length === 0) {
+                throw new Error(data.message || "The server did not return a login token.");
             }
 
-        })
-        .catch((err)=>{
-            console.log(err);
-        })
-
-
+            localStorage.setItem("nutrify-user", JSON.stringify(data));
+            loggedData.setLoggedUser(data);
+            navigate("/home");
+        } catch (error) {
+            setMessage({
+                type: "error",
+                text: error instanceof Error ? error.message : "Unable to log in. Please try again."
+            });
+            setTimeout(() => {
+                setMessage({ type: "invisible-msg", text: "Dummy Msg" });
+            }, 5000);
+        }
     }
 
     return(
@@ -92,7 +87,7 @@ export default function Login(){
                         className="inp"
                         type={passwordVisible ? 'text' : 'password'}
                         onChange={handleInput}
-                        maxLength={8}
+                        maxLength={16}
                         placeholder="Enter password"
                         value={userCred.password}
                         required
